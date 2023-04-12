@@ -165,3 +165,16 @@ Quote.last.destroy!
 ```
 As we can see in the browser, it works as expected!
 
+62. It is possible to improve the performance of this code by making the broadcasting part asynchronous using background jobs. To do this, we only have to update the content of our callbacks to use their asynchronous equivalents:
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  # All the previous code
+
+  after_create_commit -> { broadcast_prepend_later_to "quotes" }
+  after_update_commit -> { broadcast_replace_later_to "quotes" }
+  after_destroy_commit -> { broadcast_remove_to "quotes" }
+end
+```
+
