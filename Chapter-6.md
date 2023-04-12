@@ -103,3 +103,24 @@ Note: When logging in with users, you might encounter a redirection bug when sub
 We won't do it in our Tutorial, but if we pushed our app to production, we would have to do it before real users try our app.
 
 ---
+
+Users, companies and, quotes associations
+73. We don't have any associations between our User, Company, and Quote models. Let's generate two migrations to be able to add those associations.
+```
+bin/rails generate migration add_company_reference_to_quotes company:references
+bin/rails generate migration add_company_reference_to_users  company:references
+```
+The first migration will add the company_id foreign key to quotes, and the second will add the company_id foreign key to users. Thanks to the Rails generators, those two migrations are ready for a migration:
+```
+bin/rails db:migrate
+```
+Note: The migrations will fail if we have some users or quotes in our database because the two migration files specify null: false as a constraint for the company_id foreign key on users and quotes. The quotes or users in our database currently have a blank company_id which clashes with the new constraint.
+
+74. If our project were a real application already in production, we would have to first populate the company_id field for all users and quotes before adding the null: false constraint. As our application is not yet in production, we can simply drop the database, re-create it and rerun our migration:
+```
+bin/rails db:drop db:create db:migrate
+```
+Our migration now runs successfully!
+
+---
+
