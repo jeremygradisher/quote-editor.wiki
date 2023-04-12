@@ -1,5 +1,7 @@
-Turbo Frames and Turbo Stream templates<br>
+# Turbo Frames and Turbo Stream templates
+
 https://www.hotrails.dev/turbo-rails/turbo-frames-and-turbo-streams<br>
+
 In this chapter, we will learn how to slice our page into independent parts thanks to Turbo Frames and the Turbo Stream format. After reading this chapter, all the CRUD actions on quotes will happen on the quotes index page.
 
 ### Turbo Frames and Turbo Stream templates
