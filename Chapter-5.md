@@ -97,7 +97,7 @@ class Quote < ApplicationRecord
   after_create_commit -> { broadcast_prepend_to "quotes", partial: "quotes/quote", locals: { quote: self }, target: "quotes" }
 end
 ```
-As we can see above, we specify the target name to be "quotes" thanks to the target: "quotes" option. By default, the target option will be equal to model_name.plural, which is equal to "quotes" in the context of our Quote model. Thanks to this convention, we can remove the target: "quotes" option:
+58. As we can see above, we specify the target name to be "quotes" thanks to the target: "quotes" option. By default, the target option will be equal to model_name.plural, which is equal to "quotes" in the context of our Quote model. Thanks to this convention, we can remove the target: "quotes" option:
 ```
 # app/models/quote.rb
 
