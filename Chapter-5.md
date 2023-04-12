@@ -177,4 +177,8 @@ class Quote < ApplicationRecord
   after_destroy_commit -> { broadcast_remove_to "quotes" }
 end
 ```
+To see the difference, let's open our rails console and create a new quote:
+```
+Quote.create!(name: "Asynchronous quote")
+```
 
