@@ -1,4 +1,7 @@
-Turbo Drive - https://www.hotrails.dev/turbo-rails/turbo-drive<br>
+# Turbo Drive
+
+https://www.hotrails.dev/turbo-rails/turbo-drive
+
 In this chapter, we will explain what Turbo Drive is and how it speeds up our Ruby on Rails applications by converting all link clicks and form submissions into AJAX requests.
 
 Understanding what Turbo Drive is
