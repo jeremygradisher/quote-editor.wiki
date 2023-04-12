@@ -1,4 +1,3 @@
-## Chapter 0
 https://www.hotrails.dev/turbo-rails/turbo-rails-tutorial-introduction
 
 Turbo Rails tutorial introduction - 
