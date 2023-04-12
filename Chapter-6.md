@@ -43,3 +43,23 @@ pwc:
 ```
 We only need those two companies to make our real-world example work. To talk about Turbo Streams and security, we don't need to create the full CRUD in the CompaniesController and the associated views. Let's continue by adding users to our application.
 
+## Adding users to our application with Devise
+We will use the very popular and widely used [Devise gem](https://github.com/heartcombo/devise) to add users to our application and authenticate them.
+
+67. Let's add it into our Gemfile:
+```
+# Gemfile
+
+gem "devise", "~> 4.8.1"
+```
+Let's now install the gem:
+```
+bundle install
+bin/rails generate devise:install
+```
+We can now generate the User model with the Devise generators:
+```
+bin/rails generate devise User
+bin/rails db:migrate
+```
+Now that we have our User model in place, we need a view to sign in to match the sketches we described in the introduction. We won't allow users to register because we would have to code the logic to attach new users to their companies. We don't need all this work to talk about Turbo Streams and security, so let's keep things simple.
