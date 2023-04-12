@@ -251,7 +251,7 @@ The first file we have to create is the Quotes#index page app/views/quotes/index
 ```
 
 20. The markup for the Quotes#new and Quotes#edit pages
-The first files we have to create are app/views/quotes/new.html.erb and app/views/quotes/edit.html.erb. Note that the only difference between the two pages is the content of the <h1> tag.
+The first files we have to create are app/views/quotes/new.html.erb and app/views/quotes/edit.html.erb. Note that the only difference between the two pages is the content of the \<h1> tag.
 
 ```
 <%# app/views/quotes/new.html.erb %>
