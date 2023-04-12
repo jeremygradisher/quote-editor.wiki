@@ -126,3 +126,22 @@ end
 ```
 
 Using Ruby on Rails conventions, we made our application real-time with two (very short) lines of code!
+
+## Broadcasting quote updates with Turbo Streams
+
+Now that our real-time quote creation feature is working, let's add the same feature for quote updates.
+
+60. Let's instruct our model to also broadcast updates on quotes:
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  # All the previous code
+
+  after_create_commit -> { broadcast_prepend_to "quotes" }
+  after_update_commit -> { broadcast_replace_to "quotes" }
+end
+```
+That's it! It already works if we test in the console or with two browser windows!
+
+
