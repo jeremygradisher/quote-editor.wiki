@@ -158,3 +158,10 @@ class Quote < ApplicationRecord
   after_destroy_commit -> { broadcast_remove_to "quotes" }
 end
 ```
+
+Let's test the feature immediately in the rails console to ensure it works as expected. Let's make sure we have a quote in our local database that we can destroy and run the following command:
+```
+Quote.last.destroy!
+```
+As we can see in the browser, it works as expected!
+
