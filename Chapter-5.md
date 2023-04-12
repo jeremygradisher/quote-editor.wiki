@@ -21,4 +21,18 @@ class Quote < ApplicationRecord
   after_create_commit -> { broadcast_prepend_to "quotes", partial: "quotes/quote", locals: { quote: self }, target: "quotes" }
 end
 ```
+It instructs our Ruby on Rails application that the HTML of the created quote should be broadcasted to users subscribed to the "quotes" stream and prepended to the DOM node with the id of "quotes".
+
+57. For our users to subscribe to the "quotes" stream, we need to specify it in the Quotes#index view. Let's add a single line of code at the top of our view:
+```
+<%# app/views/quotes/index.html.erb %>
+
+<%= turbo_stream_from "quotes" %>
+
+<%# All the previous HTML markup %>
+```
+
+
+
+
 
