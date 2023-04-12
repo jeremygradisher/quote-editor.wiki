@@ -1,4 +1,7 @@
-https://www.hotrails.dev/turbo-rails/crud-controller-ruby-on-rails<br>
+# A simple CRUD controller with Rails
+
+https://www.hotrails.dev/turbo-rails/crud-controller-ruby-on-rails
+
 A simple CRUD controller with Rails
 In this first chapter, we will start our application by creating our quote model and its associated controller following the Ruby on Rails conventions.
 
