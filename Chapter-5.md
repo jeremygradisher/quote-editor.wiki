@@ -192,4 +192,23 @@ Performing Turbo::Streams::ActionBroadcastJob (Job ID: 1eecd0c8-53fd-43ed-af8a-0
 ```
 Broadcasting Turbo Streams asynchronously is the preferred method for performance reasons.
 
+More syntactic sugar
+If we had multiple real-time models, we would notice that the callbacks that we write in those models are very similar. Ruby on Rails is a fantastic framework, so there is some syntactic sugar to avoid writing those three callbacks all the time. Let's replace them with an equivalent and shorter version in our Quote model:
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  # All the previous code
+
+  # after_create_commit -> { broadcast_prepend_later_to "quotes" }
+  # after_update_commit -> { broadcast_replace_later_to "quotes" }
+  # after_destroy_commit -> { broadcast_remove_to "quotes" }
+  # Those three callbacks are equivalent to the following single line
+  broadcasts_to ->(quote) { "quotes" }, inserts_by: :prepend
+end
+```
+The three callbacks are equivalent to a single line of code. We will discuss why we need a lambda in the next chapter about Turbo Streams and security. For now, let's understand that this means that we want to broadcast quote creations, updates, and deletions to the "quotes" stream asynchronously.
+
+
+
 
