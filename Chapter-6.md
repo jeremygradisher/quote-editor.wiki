@@ -104,7 +104,7 @@ We won't do it in our Tutorial, but if we pushed our app to production, we would
 
 ---
 
-Users, companies and, quotes associations
+Users, companies and, quotes associations<br>
 73. We don't have any associations between our User, Company, and Quote models. Let's generate two migrations to be able to add those associations.
 ```
 bin/rails generate migration add_company_reference_to_quotes company:references
@@ -124,3 +124,70 @@ Our migration now runs successfully!
 
 ---
 
+75. Now that our migrations pass and our database schema is complete, let's add the associations on the User, Company, and Quote models:
+```
+# app/models/user.rb
+
+class User < ApplicationRecord
+  devise :database_authenticatable, :validatable
+
+  belongs_to :company
+end
+```
+```
+# app/models/company.rb
+
+class Company < ApplicationRecord
+  has_many :users, dependent: :destroy
+  has_many :quotes, dependent: :destroy
+
+  validates :name, presence: true
+end
+```
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  belongs_to :company
+
+  # All the previous code
+end
+```
+
+76. Let's update our fixtures accordingly. For our users' fixtures, we mentioned in the introduction that our accountant and our manager should belong to KPMG. On the other hand, our eavesdropper should belong to PwC. This is very easy to do with fixtures:
+```
+# test/fixtures/users.yml
+
+accountant:
+  company: kpmg
+  email: accountant@kpmg.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
+
+manager:
+  company: kpmg
+  email: manager@kpmg.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
+
+eavesdropper:
+  company: pwc
+  email: eavesdropper@pwc.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
+```
+
+77. Let's also update our quotes fixtures as they belong to a company. All the quotes we used until now will belong to KPMG, and PwC won't have any quotes by default:
+```
+# test/fixtures/quotes.yml
+
+first:
+  company: kpmg
+  name: First quote
+
+second:
+  company: kpmg
+  name: Second quote
+
+third:
+  company: kpmg
+  name: Third quote
+```
+Our fixtures are now ready. Let's seed the database by running rails db:seed in the console. Everything is set up!
