@@ -66,9 +66,9 @@ Now that we have our User model in place, we need a view to sign in to match the
 
 We just need users in our seeds and a way to log in. Therefore, we will disable all the Devise features for our User model except two of them:
 
-The feature to sign in users (:database_authenticatable)
-The feature to validate the email and password using Devise built-in validations (:validatable)
-Here is how our User model should look like:
+- The feature to sign in users (:database_authenticatable)
+- The feature to validate the email and password using Devise built-in validations (:validatable)
+71. Here is how our User model should look like:
 ```
 # app/models/user.rb
 
@@ -76,7 +76,7 @@ class User < ApplicationRecord
   devise :database_authenticatable, :validatable
 end
 ```
-Last but not least, let's create the fixtures we talked about in the introduction:
+72. Last but not least, let's create the fixtures we talked about in the introduction:
 ```
 # test/fixtures/users.yml
 
@@ -93,3 +93,7 @@ eavesdropper:
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
 ```
 Devise stores the encrypted_password field in the users database table for security reasons. If we want our fixtures to have the string "password" as a password, we need to use the same method the Devise gem would use to encrypt the password in our fixtures. This is why we use the Devise::Encryptor.digest method here.
+
+With our User model complete, we have to add the associations between users, companies, and quotes. That's what we will do in the next section.
+
+---
