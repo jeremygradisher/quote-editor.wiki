@@ -4,4 +4,21 @@ Tutorial: https://www.hotrails.dev/turbo-rails/turbo-streams
 
 The Turbo Stream format allows, in combination with Action Cable, to make real-time updates to our web pages with just a few lines of code. Real-world applications are, for example, group chats, notifications, or email services.
 
+On the Quotes#index page:
+
+* Every time a colleague creates a quote, we want it to be prepended to our quotes list in real-time.
+* Every time a colleague updates a quote, we want to see this update reflected on our quotes list in real-time.
+* Every time a colleague deletes a quote, we want it to disappear from our quotes list in real-time.
+
+56. We have to tell our Quote model to broadcast the HTML of the created quote to the users of our quote editor right after it was created. Let's update our Quote model:
+
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  # All the previous code
+
+  after_create_commit -> { broadcast_prepend_to "quotes", partial: "quotes/quote", locals: { quote: self }, target: "quotes" }
+end
+```
 
