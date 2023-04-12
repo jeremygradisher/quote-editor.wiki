@@ -144,4 +144,17 @@ end
 ```
 That's it! It already works if we test in the console or with two browser windows!
 
+61. Broadcasting quote deletion with Turbo Streams<br>
+Let's instruct our Quote model to broadcast changes when a quote was deleted from the database. Just like before, this is done by using a callback on the model:
 
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  # All the previous code
+
+  after_create_commit -> { broadcast_prepend_to "quotes" }
+  after_update_commit -> { broadcast_replace_to "quotes" }
+  after_destroy_commit -> { broadcast_remove_to "quotes" }
+end
+```
