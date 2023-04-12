@@ -60,5 +60,6 @@ development:
 If that's the case, you can skip the rest of this note.
 
 Otherwise, you first have to install Redis that is used by Action Cable on your computer and then run the bin/rails turbo:install command. It should update the config/cable.yml file in development to the configuration shown above. Once that's the case, you can continue reading the tutorial!
+
 ---
 
