@@ -182,3 +182,14 @@ To see the difference, let's open our rails console and create a new quote:
 Quote.create!(name: "Asynchronous quote")
 ```
 
+Looking at the logs closely, we will see that the result is the same as when we created a quote, but the broadcasting part happens asynchronously. As we can see, a Turbo::Streams::ActionBroadcastJob is enqueued with all the necessary data to perform the broadcasting later.
+```
+Enqueued Turbo::Streams::ActionBroadcastJob (Job ID: 1eecd0c8-53fd-43ed-af8a-073b7d85c2fe) to Async(default) with arguments: "quotes", {:action=>:prepend, :target=>"quotes", :targets=>nil, :locals=>{:quote=>#<GlobalID:0x00007f9a39e861a8 @uri=#<URI::GID gid://hotwire-course/Quote/908005756>>}, :partial=>"quotes/quote"}
+```
+The job is then performed to render the HTML of the quotes/_quote.html.erb partial just like before:
+```
+Performing Turbo::Streams::ActionBroadcastJob (Job ID: 1eecd0c8-53fd-43ed-af8a-073b7d85c2fe) from Async(default) enqueued at 2021-10-16T17:24:32Z with arguments: "quotes", {:action=>:prepend, :target=>"quotes", :targets=>nil, :locals=>{:quote=>#<GlobalID:0x00007f9a3e03a630 @uri=#<URI::GID gid://hotwire-course/Quote/908005756>>}, :partial=>"quotes/quote"}
+```
+Broadcasting Turbo Streams asynchronously is the preferred method for performance reasons.
+
+
