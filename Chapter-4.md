@@ -620,4 +620,3 @@ rails test test/system/quotes_test.rb:43
   <%= f.submit class: "btn btn--secondary" %>
 <% end %>
 ```
-Chapeter 4 complete!
