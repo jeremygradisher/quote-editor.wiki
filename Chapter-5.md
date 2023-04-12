@@ -108,4 +108,21 @@ class Quote < ApplicationRecord
 end
 ```
 
+There are two other conventions we can use to shorten our code. Under the hood, Turbo has a default value for both the partial and the locals option.
 
+The partial default value is equal to calling to_partial_path on an instance of the model, which by default in Rails for our Quote model is equal to "quotes/quote".
+
+The locals default value is equal to { model_name.element.to_sym => self } which, in in the context of our Quote model, is equal to { quote: self }.
+
+59. These are precisely the values that we passed as options. Thus, the following code is equivalent to what we had before:
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  # All the previous code
+
+  after_create_commit -> { broadcast_prepend_to "quotes" }
+end
+```
+
+Using Ruby on Rails conventions, we made our application real-time with two (very short) lines of code!
