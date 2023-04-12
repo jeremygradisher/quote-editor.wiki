@@ -191,3 +191,6 @@ third:
   name: Third quote
 ```
 Our fixtures are now ready. Let's seed the database by running rails db:seed in the console. Everything is set up!
+```
+rails db:seed
+```
