@@ -196,3 +196,145 @@ rails db:seed
 ```
 
 ## Adding a home page to our application
+
+Now that we have users in the application, we must help them easily sign in. As described in the sketches from the beginning of the chapter:
+
+Users must be authenticated to access the quote editor, and they should only see quotes that belong to their company.
+
+Users must be able to navigate to the sign-in form from the home page even when they are not authenticated.
+
+78. To solve the first bullet point above, we need to ensure our users are authenticated everywhere on the whole application. Let's enforce that in the ApplicationController thanks to the Devise method authenticate_user!:
+```
+# app/controllers/application_controller.rb
+
+class ApplicationController < ActionController::Base
+  before_action :authenticate_user!
+end
+```
+
+79. To solve the second bullet point, we need unauthenticated users to be able to access the login form; otherwise, they couldn't sign in. Let's add an exception to our callback:
+```
+# app/controllers/application_controller.rb
+
+class ApplicationController < ActionController::Base
+  before_action :authenticate_user!, unless: :devise_controller?
+end
+```
+
+80. We also need a home page from which our users can navigate to the sign-in form. Let's create a PagesController with a home action as a root path. This controller is public, so we will skip the need to be authenticated:
+```
+# app/controllers/pages_controller.rb
+
+class PagesController < ApplicationController
+  skip_before_action :authenticate_user!
+
+  def home
+  end
+end
+```
+
+81. Let's now make the home action the root path of our application:
+```
+# config/routes.rb
+
+Rails.application.routes.draw do
+  root to: "pages#home"
+
+  # All the other routes
+end
+```
+
+82. Finally, let's add the corresponding view and make it look like our sketches:
+```
+<%# app/views/pages/home.html.erb %>
+
+<main class="container">
+  <h1>Quote editor</h1>
+  <p>A blazing fast quote editor built with Hotwire</p>
+
+  <% if user_signed_in? %>
+    <%= link_to "View quotes", quotes_path, class: "btn btn--dark" %>
+  <% else %>
+    <%= link_to "Sign in", new_user_session_path, class: "btn btn--dark" %>
+  <% end %>
+</main>
+```
+
+83. Let's first add the markup for our navbar. We will first use placeholders for the company's name and the current user's name, but we will change that soon. For now, let's focus on the HTML:
+```
+<%# app/views/layouts/_navbar.html.erb %>
+
+<header class="navbar">
+  <% if user_signed_in? %>
+    <div class="navbar__brand">
+      Company name
+    </div>
+    <div class="navbar__name">
+      Current user name
+    </div>
+    <%= button_to "Sign out",
+                  destroy_user_session_path,
+                  method: :delete,
+                  class: "btn btn--dark" %>
+  <% else %>
+    <%= link_to "Sign in",
+                new_user_session_path,
+                class: "btn btn--dark navbar__right" %>
+  <% end %>
+</header>
+```
+
+84. To render our navbar on every page of our application, we can render it directly from the application's layout:
+```
+<%# app/views/layouts/application.html.erb %>
+
+<!DOCTYPE html>
+<html>
+  <!-- All the <head> content -->
+
+  <body>
+    <%= render "layouts/navbar" %>
+    <%= yield %>
+  </body>
+</html>
+```
+
+85. Now that our navbar is displayed on the whole application, we will write a little bit of CSS to style it:
+```
+// app/assets/stylesheets/components/_navbar.scss
+
+.navbar {
+  display: flex;
+  align-items: center;
+  box-shadow: var(--shadow-large);
+  padding: var(--space-xs) var(--space-m);
+  margin-bottom: var(--space-xxl);
+  background-color: (var(--color-white));
+
+  &__brand {
+    font-weight: bold;
+    font-size: var(--font-size-xl);
+    color: var(--color-text-header);
+  }
+
+  &__name {
+    font-weight: bold;
+    margin-left: auto;
+    margin-right: var(--space-s);
+    color: var(--color-text-header);
+  }
+
+  &__right {
+    margin-left: auto;
+  }
+}
+```
+
+86. Let's not forget to import this CSS file into our manifest file:
+```
+// app/assets/stylesheets/application.sass.scss
+
+// All the previous imports
+@import "components/navbar";
+```
+
