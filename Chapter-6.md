@@ -436,3 +436,116 @@ end
   <% end %>
 </header>
 ```
+
+## Fixing our tests
+Our system tests are currently broken! Let's run them with the bin/rails test:system command.
+
+The first error we might notice is that our users now need to sign in before manipulating quotes. To sign in users in system tests, we will rely on helpers from the Warden gem to avoid coding them ourselves. Devise is built on top of Warden and the Warden::Test::Helpers module contains helpers that will help us login users in our tests thanks to the login_as method.
+
+93. To use them, let's first include Warden::Test::Helpers in our ApplicationSystemTestCase class.
+
+```
+# test/application_system_test_case.rb
+
+require "test_helper"
+
+class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  include Warden::Test::Helpers
+
+  driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
+end
+```
+
+94. We can now use the helpers from the Warden::Test::Helpers module in our system tests as all of our system tests classes inherit from ApplicationSystemTestCase. What we need to do, is to log in our accountant user before each test run in the quote system test. To do this, we will use the login_as helper from the Warden::Test::Helpers in the setup block:
+```
+# test/system/quotes_test.rb
+
+require "application_system_test_case"
+
+class QuotesTest < ApplicationSystemTestCase
+  setup do
+    login_as users(:accountant)
+    @quote = Quote.ordered.first
+  end
+
+  # All the previous code
+end
+```
+
+Let's rerun the system tests with the bin/rails test:system command. Some tests are still failing because we require quotes to be associated with a company. Let's update the QuotesController to use the association with the Company model.
+
+95. The QuotesController#index method should only show the quotes that belong to the current user's company. Let's use the associations for this:
+```
+# app/controllers/quotes_controller.rb
+
+def index
+  @quotes = current_company.quotes.ordered
+end
+```
+
+96. Also, when creating the quote, we need to make sure the quote is associated with the current user's company:
+```
+# app/controllers/quotes_controller.rb
+
+def create
+  # Only this first line changes to make sure the association is created
+  @quote = current_company.quotes.build(quote_params)
+
+  if @quote.save
+    respond_to do |format|
+      format.html { redirect_to quotes_path, notice: "Quote was successfully created." }
+      format.turbo_stream
+    end
+  else
+    render :new
+  end
+end
+```
+
+97. For all the other actions, we must ensure the quote we manipulate is scoped to the current_company to prevent users from manipulating quotes that don't belong to their company, thus avoiding security issues:
+```
+class QuotesController < ApplicationController
+  before_action :set_quote, only: [:show, :edit, :update, :destroy]
+  # All the previous code
+
+  private
+
+  def set_quote
+    # We must use current_company.quotes here instead of Quote
+    # for security reasons
+    @quote = current_company.quotes.find(params[:id])
+  end
+
+  # All the previous code
+end
+```
+
+Let's run our system tests one more time with the bin/rails test:system command. All should be green. Let's run all of our tests with the bin/rails test:all command. They all pass! We are now ready to discuss Turbo Streams and security.
+```
+bin/rails test:system
+
+bin/rails test:all
+```
+
+## Security and Turbo Streams
+
+98. We want to have the same signed-stream-name for the accountant and the manager and a different one for the eavesdropper. To do this, we have to change the stream name where the quotes' HTML will be broadcasted. Doing this with turbo-rails is very simple:
+```
+class Quote < ApplicationRecord
+  # All the previous code
+
+  broadcasts_to ->(quote) { [quote.company, "quotes"] }, inserts_by: :prepend
+end
+```
+
+99. To make our feature work again, we need to update the turbo_stream_from in the Quotes#index page as we just changed the stream name in our Quotes#index view to match the values inside the lambda:
+```
+<%# app/views/quotes/index.html.erb %>
+
+<%= turbo_stream_from current_company, "quotes" %>
+```
+
+## Wrap up
+Turbo Streams are a fantastic tool, but we need to be careful who we broadcast information to if we don't want to create significant security issues.
+
+In this chapter, we saw that this should be configured in the model callbacks that trigger the broadcastings. The lambda in the first argument of the broadcasts_to method should return the same value for users who share broadcastings and a different one for users who should not share the broadcastings.
