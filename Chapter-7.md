@@ -1,2 +1,97 @@
 # Flash messages with Hotwire
 
+100. Before adding flash messages with Turbo, we need to make them work without Turbo, as we used to do before Ruby on Rails 7. To do this, we will disable Turbo on the whole application, as we learned in the [Turbo Drive chapter](https://www.hotrails.dev/turbo-rails/turbo-drive):
+```
+// app/javascript/application.js
+
+import "./controllers"
+
+// The two following lines disable Turbo on the whole application
+import { Turbo } from "@hotwired/turbo-rails"
+Turbo.session.drive = false
+```
+101. Even if flash messages are set appropriately, we currently don't display them in the views. Let's make sure we display those flash messages correctly for the HTML format before talking about Turbo. To do this, let's first create the flash message partial that will contain the markup for a single flash message:
+```
+<%# app/views/layouts/_flash.html.erb %>
+
+<% flash.each do |flash_type, message| %>
+  <div class="flash__message">
+    <%= message %>
+  </div>
+<% end %>
+```
+
+102. We will render this flash message partial on every page of the application directly in the layout:
+```
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- All the head code -->
+  </head>
+
+  <body>
+    <%= render "layouts/navbar" %>
+
+    <div class="flash">
+      <%= render "layouts/flash" %>
+    </div>
+
+    <%= yield %>
+  </body>
+</html>
+```
+
+103. Let's test that everything is wired correctly by creating, updating, or destroying a quote. The flash message appears as expected! Let's add a little bit of CSS to make them nicer:
+```
+// app/assets/stylesheets/components/_flash.scss
+
+.flash {
+  position:fixed;
+  top: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+
+  max-width: 100%;
+  width: max-content;
+  padding: 0 var(--space-m);
+
+  &__message {
+    font-size: var(--font-size-s);
+    color: var(--color-white);
+    padding: var(--space-xs) var(--space-m);
+    background-color: var(--color-dark);
+    animation: appear-then-fade 4s both;
+    border-radius: 999px;
+  }
+}
+```
+
+104. Let's add a file for animations in our CSS architecture:
+```
+// app/assets/stylesheets/config/_animations.scss
+
+@keyframes appear-then-fade {
+  0%, 100% {
+    opacity:0
+  }
+  5%, 60% {
+    opacity:1
+  }
+}
+```
+
+105. With those two files added, let's add them to our manifest file for them to be part of the CSS bundle:
+```
+// app/assets/stylesheets/application.sass.scss
+
+@import "components/flash";
+@import "config/animations";
+```
+Now that we added our CSS, let's test the display of our flash messages in the browser. Our flash messages are now styled appropriately!
+
+106. 
