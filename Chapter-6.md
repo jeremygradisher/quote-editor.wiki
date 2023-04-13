@@ -194,3 +194,5 @@ Our fixtures are now ready. Let's seed the database by running rails db:seed in 
 ```
 rails db:seed
 ```
+
+## Adding a home page to our application
