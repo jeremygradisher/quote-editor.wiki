@@ -1,0 +1,2 @@
+# Flash messages with Hotwire
+
