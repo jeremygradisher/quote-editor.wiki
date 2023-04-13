@@ -338,3 +338,101 @@ end
 @import "components/navbar";
 ```
 
+87. Before we test, let's make sure our seeds are ready with the bin/rails db:seed command.
+```
+bin/rails db:seed
+```
+Let's sign in with our accountant user. To do this, let's navigate to the home page and click on the "Sign in" button. Let's enter the email (accountant@kpmg.com) and the password (password) for the accountant fixture n the sign in page. Our navbar looks nice, but we still need to change the company's name and current user's name dynamically.
+
+88. Let's start with the easiest one: the name of the current_user. We will use it to see which user fixture is logged in to make it easier for us in development. Let's add a #name method to our User model to guess the user's name from the email address:
+```
+# app/models/user.rb
+
+class User < ApplicationRecord
+  devise :database_authenticatable, :validatable
+
+  belongs_to :company
+
+  def name
+    email.split("@").first.capitalize
+  end
+end
+```
+
+89. We can also add a test to our method to ensure it behaves as we expect:
+```
+# test/models/user_test.rb
+
+require "test_helper"
+
+class UserTest < ActiveSupport::TestCase
+  test "name" do
+    assert_equal "Accountant", users(:accountant).name
+  end
+end
+```
+
+90. Now that we are sure our method displays the correct result, we can update the HTML in our navbar:
+```
+<%# app/views/layouts/_navbar.html.erb %>
+
+<header class="navbar">
+  <% if user_signed_in? %>
+    <div class="navbar__brand">
+      Company name
+    </div>
+    <div class="navbar__name">
+      <%= current_user.name %>
+    </div>
+    <%= button_to "Sign out",
+                  destroy_user_session_path,
+                  method: :delete,
+                  class: "btn btn--dark" %>
+  <% else %>
+    <%= link_to "Sign in",
+                new_user_session_path,
+                class: "btn btn--dark navbar__right" %>
+  <% end %>
+</header>
+```
+
+91. Let's add this logic into the ApplicationController as we will use the current_company method later in our controllers and views. To use the current_company method in our views, we need to turn it into a helper. We can do that thanks to the helper_method method:
+```
+# app/controllers/application_controller.rb
+
+class ApplicationController < ActionController::Base
+  before_action :authenticate_user!, unless: :devise_controller?
+
+  private
+
+  def current_company
+    @current_company ||= current_user.company if user_signed_in?
+  end
+  helper_method :current_company
+end
+
+```
+
+92. Now that we have our current_company helper, we can use it in our views and especially in our navbar:
+```
+<%# app/views/layouts/_navbar.html.erb %>
+
+<header class="navbar">
+  <% if user_signed_in? %>
+    <div class="navbar__brand">
+      <%= current_company.name %>
+    </div>
+    <div class="navbar__name">
+      <%= current_user.name %>
+    </div>
+    <%= button_to "Sign out",
+                  destroy_user_session_path,
+                  method: :delete,
+                  class: "btn btn--dark" %>
+  <% else %>
+    <%= link_to "Sign in",
+                new_user_session_path,
+                class: "btn btn--dark navbar__right" %>
+  <% end %>
+</header>
+```
