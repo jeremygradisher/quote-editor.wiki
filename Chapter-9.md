@@ -18,7 +18,7 @@ We want to prevent a quote from having multiple times the same date. To enforce 
 We want to be able to order line item dates by ascending date. We should add an index on the database field for performance reasons when 
 we know we will use it for ordering purposes.
 
-The final migration looks like this:
+130. The final migration looks like this:
 ```
 # db/migrate/XXXXXXXXXXXXXX_create_line_item_dates.rb
 
@@ -38,6 +38,11 @@ class CreateLineItemDates < ActiveRecord::Migration[7.0]
     add_index :line_item_dates, :date
   end
 end
+```
+
+131. Now that our migration is ready, we can run it:
+```
+bin/rails db:migrate
 ```
 
 
