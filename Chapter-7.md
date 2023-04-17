@@ -94,4 +94,58 @@ Turbo.session.drive = false
 ```
 Now that we added our CSS, let's test the display of our flash messages in the browser. Our flash messages are now styled appropriately!
 
-106. 
+106. This is where we will add the single line of JavaScript we need in the whole tutorial. We will create a small [Stimulus Controller](https://stimulus.hotwired.dev/handbook/introduction) that removes the flash message when the appear-then-fade animation ends.
+
+To do this, let's type the command to generate a new Stimulus Controller called removals:
+```
+bin/rails generate stimulus removals
+```
+
+107. As we can see, we have a HelloController that was generated automatically when we created our application at the beginning of the tutorial with the bin/rails new command. Let's remove it as we won't need it:
+```
+bin/rails destroy stimulus hello
+```
+
+This command should remove our HelloController and update the controllers' index file:
+```
+// app/javascript/controllers/index.js
+
+import { application } from "./application"
+
+import RemovalsController from "./removals_controller.js"
+application.register("removals", RemovalsController)
+```
+Note: There seems to be a small bug in Rails where the two lines that register the HelloController are not properly removed from the controllers' index file when running the bin/rails destroy stimulus hello command. If that's the case for you, you can simply remove them by hand or run the bin/rails stimulus:manifest:update command.
+
+108. Let's now implement our Stimulus Controller:
+```
+// app/javascript/controllers/removals_controller.js
+
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  remove() {
+    this.element.remove()
+  }
+}
+```
+
+109. If that's a bit abstract for now, let's demonstrate how it works by using our controller on our flash messages to remove them from the DOM when their animation ends:
+```
+<%# app/views/layouts/_flash.html.erb %>
+
+<% flash.each do |flash_type, message| %>
+  <div
+    class="flash__message"
+    data-controller="removals"
+    data-action="animationend->removals#remove"
+  >
+    <%= message %>
+  </div>
+<% end %>
+```
+
+---
+
+## Flash messages with Turbo in Rails 7
+
