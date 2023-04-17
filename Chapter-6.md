@@ -1,5 +1,7 @@
 # Turbo Streams and security
 
+Tutorial: https://www.hotrails.dev/turbo-rails/turbo-streams-security
+
 ## Adding companies to our Rails application
 63. Let's create the Company model:
 ```
