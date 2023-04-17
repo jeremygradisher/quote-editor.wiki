@@ -71,3 +71,21 @@ In this chapter, we will learn two ways to handle empty states with Turbo. The f
 @import "components/empty_state";
 ```
 We are now ready to experiment in the browser.
+
+On the Quotes#index page, let's delete all the quotes. We can then click either on the "New quote" or "Add quote" button. We should see that the form to create a new quote replaces the empty state. If we submit a valid form, the created quote is prepended to the list of quotes, and the empty state isn't visible anymore!
+
+124. However, there is a small improvement we could make. If we delete the quote we just created, the empty state does not appear back on the screen. We want the empty state to be always present when there is no quote on the page. To do this, we must instruct the destroy.turbo_stream.erb view to update the content of the Turbo Frame with id new_quote with the content of the quotes/empty_state partial when there are no quotes on the page:
+```
+<%# app/views/quotes/destroy.turbo_stream.erb %>
+
+<%= turbo_stream.remove @quote %>
+<%= render_turbo_stream_flash_messages %>
+
+<% unless current_company.quotes.exists? %>
+  <%= turbo_stream.update Quote.new do %>
+    <%= render "quotes/empty_state" %>
+  <% end %>
+<% end %>
+```
+
+With those lines of code added, our empty state now behaves as we want!
