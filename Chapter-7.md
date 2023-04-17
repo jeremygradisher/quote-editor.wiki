@@ -250,4 +250,37 @@ end
 ```
 Let's test it in our browser, and it works as expected!
 
-118. 
+This line of code is repeated in three of our views already and has several reasons to change. For example, we could decide to use update instead of prepend, or change the path of the layouts/flash partial to components/flash.
+
+To get immune to those changes, one strategy is to remove the duplication in our code. Removing duplication is commonly referred to as the DRY principle (Don't Repeat Yourself). That way, if layouts/flash later changes to components/flash, we only have a single place to change it.
+
+118. In our example, we will remove duplication by creating a helper. We will define the method in the ApplicationHelper:
+```
+# app/helpers/application_helper.rb
+
+module ApplicationHelper
+  def render_turbo_stream_flash_messages
+    turbo_stream.prepend "flash", partial: "layouts/flash"
+  end
+end
+```
+
+119. We can now use that helper in our three Turbo Stream views:
+```
+<%# app/views/quotes/create.turbo_stream.erb %>
+
+<%= turbo_stream.prepend "quotes", @quote %>
+<%= turbo_stream.update Quote.new, "" %>
+<%= render_turbo_stream_flash_messages %>
+<%# app/views/quotes/update.turbo_stream.erb %>
+```
+```
+<%= turbo_stream.replace @quote %>
+<%= render_turbo_stream_flash_messages %>
+<%# app/views/quotes/destroy.turbo_stream.erb %>
+```
+```
+<%= turbo_stream.remove @quote %>
+<%= render_turbo_stream_flash_messages %>
+```
+With this helper, we can now safely change how our flash messages behave in our whole application. Our code now looks very clean, and we are done with flash messages!
