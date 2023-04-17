@@ -83,7 +83,7 @@ We won't need the LineItemDates#index action as all dates will already be presen
 
 We won't need the LineItemDates#show action as it would make no sense for us to view a single line item date. We always want to see the quote as a whole.
 
-Those two exceptions are reflected in the routes file below:
+134. Those two exceptions are reflected in the routes file below:
 ```
 # config/routes.rb
 
@@ -98,4 +98,58 @@ end
 
 This is a very clean routes file as we only use RESTful resources. In the next section, we will add some fake data to our fixtures and our seeds to be able to design our Quotes#show page!
 
+
+## Designing line item dates
+135. The Quotes#show page is currently empty. Let's start by adding some fake data to our first quote in the fixtures:
+```
+# test/fixtures/line_item_dates.yml
+
+today:
+  quote: first
+  date: <%= Date.current %>
+
+next_week:
+  quote: first
+  date: <%= Date.current + 1.week %>
+```
+
+136. We can now seed the database again by running the bin/rails db:seed command. Those seeds will enable us to design our quote editor with fake data.
+```
+bin/rails db:seed
+```
+
+Let's now open the application on the Quotes#show page for the "First quote" and start designing the page. For now, our Quotes#show page markup looks like this:
+```
+<%# app/views/quotes/show.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quotes"), quotes_path %>
+  <div class="header">
+    <h1>
+      <%= @quote.name %>
+    </h1>
+  </div>
+</main>
+```
+
+137. To match our sketches, we need to add a link to the LineItemDates#new page and a line to render the collection of line item dates:
+```
+<%# app/views/quotes/show.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quotes"), quotes_path %>
+
+  <div class="header">
+    <h1>
+      <%= @quote.name %>
+    </h1>
+
+    <%= link_to "New date",
+                new_quote_line_item_date_path(@quote),
+                class: "btn btn--primary" %>
+  </div>
+
+  <%= render @line_item_dates, quote: @quote %>
+</main>
+```
 
