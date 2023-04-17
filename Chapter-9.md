@@ -254,4 +254,73 @@ Most of the markup is wrapped inside a div with a .line-item-date__header class.
 
 Everything should look nice now! We can inspect our design in the browser and see that it is good enough. It is now time to start working on our controller.
 
-143. 
+## Our standard CRUD controller
+
+Creating line item dates without Turbo
+Now that our database schema, model, routes, markup, and design are done, it's time to start working on the controller. As mentioned in the introduction, we will first build a standard controller without Turbo Frames and Turbo Streams; we will add them later.
+
+143. Our controller will contain all the seven actions of the CRUD except the #index and the #show actions. Let's start by making the #new and #create actions work:
+```
+# app/controllers/line_item_dates_controller.rb
+
+class LineItemDatesController < ApplicationController
+  before_action :set_quote
+
+  def new
+    @line_item_date = @quote.line_item_dates.build
+  end
+
+  def create
+    @line_item_date = @quote.line_item_dates.build(line_item_date_params)
+
+    if @line_item_date.save
+      redirect_to quote_path(@quote), notice: "Date was successfully created."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def line_item_date_params
+    params.require(:line_item_date).permit(:date)
+  end
+
+  def set_quote
+    @quote = current_company.quotes.find(params[:quote_id])
+  end
+end
+
+```
+
+144. Our controller is very standard and should already work, but we are missing the line_item_dates/new.html.erb view and the line_item_dates/_form.html.erb partial. Let's add those two files to our application:
+```
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>New date</h1>
+  </div>
+
+  <%= render "form", quote: @quote, line_item_date: @line_item_date %>
+</main>
+```
+
+145. We don't need a fancy design for our LineItemDates#new page as we will use Turbo later to only extract the form from the page and insert it in the Quotes#show page. However, it should still be usable for people using legacy browsers that don't support Turbo. Let's add the markup for our form:
+```
+<%# app/views/line_item_dates/_form.html.erb %>
+
+<%= simple_form_for [quote, line_item_date], html: { class: "form line-item-date" } do |f| %>
+  <% if line_item_date.errors.any? %>
+    <div class="error-message">
+      <%= line_item_date.errors.full_messages.to_sentence.capitalize %>
+    </div>
+  <% end %>
+
+  <%= f.input :date, html5: true, input_html: { autofocus: true } %>
+  <%= link_to "Cancel", quote_path(quote), class: "btn btn--light" %>
+  <%= f.submit class: "btn btn--secondary" %>
+<% end %>
+```
+
+With those two files created, let's test the creation of a new date in our browser. Everything works as expected!
