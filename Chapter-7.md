@@ -149,3 +149,105 @@ export default class extends Controller {
 
 ## Flash messages with Turbo in Rails 7
 
+110. First of all, let's remove the lines we added at the beginning of the chapter to disable Turbo in the whole application:
+```
+// app/javascript/application.js
+
+import "./controllers"
+import "@hotwired/turbo-rails"
+```
+
+111. QuotesController#create action - Let's add the same flash message for the Turbo Stream format:
+```
+# app/controllers/quotes_controller.rb
+
+def create
+  @quote = current_company.quotes.build(quote_params)
+
+  if @quote.save
+    respond_to do |format|
+      format.html { redirect_to quotes_path, notice: "Quote was successfully created." }
+      format.turbo_stream { flash.now[:notice] = "Quote was successfully created." }
+    end
+  else
+    render :new
+  end
+end
+```
+We use flash.now[:notice] here and not flash[:notice] because Turbo Stream responses don't redirect to other locations, so the flash has to appear on the page right now.
+
+112. Let's use the prepend action in our tutorial:
+```
+<%# app/views/quotes/create.turbo_stream.erb %>
+
+<%= turbo_stream.prepend "quotes", @quote %>
+<%= turbo_stream.update Quote.new, "" %>
+<%= turbo_stream.prepend "flash", partial: "layouts/flash" %>
+```
+
+113. This last line instructs Turbo to prepend to the DOM node of id flash the content of the layouts/flash partial. We currently don't have a DOM node of id flash, so we need to add it to the application's layout:
+```
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- All the head code -->
+  </head>
+
+  <body>
+    <%= render "layouts/navbar" %>
+
+    <div id="flash" class="flash">
+      <%= render "layouts/flash" %>
+    </div>
+
+    <%= yield %>
+  </body>
+</html>
+```
+Let's test in the browser and create two quotes very quickly. We should see the two flash messages appear on the screen and disappear when the animation ends!
+
+114. Flash messages with Hotwire on the #update action - If we want to add flash messages to our #update action, we have to create a Turbo Stream view just like we did with the #create action. The first thing we need to do is to change the #update method in the controller:
+```
+def update
+  if @quote.update(quote_params)
+    respond_to do |format|
+      format.html { redirect_to quotes_path, notice: "Quote was successfully updated." }
+      format.turbo_stream { flash.now[:notice] = "Quote was successfully updated." }
+    end
+  else
+    render :edit, status: :unprocessable_entity
+  end
+end
+```
+
+115. Now that our controller supports the Turbo Stream format, we have to create a Turbo Stream view:
+```
+<%# app/views/quotes/update.turbo_stream.erb %>
+
+<%= turbo_stream.replace @quote %>
+<%= turbo_stream.prepend "flash", partial: "layouts/flash" %>
+```
+Let's test it in our browser. As we can see, the quote is replaced when updated, and the flash message is rendered as expected!
+
+116. Flash messages with Hotwire on the #destroy action - The code we will write for the #destroy action is similar to what we just wrote for the #create, and #update actions. Let's first add the flash message we want to display when the controller responds to a Turbo Stream request:
+```
+def destroy
+  @quote.destroy
+
+  respond_to do |format|
+    format.html { redirect_to quotes_path, notice: "Quote was successfully destroyed." }
+    format.turbo_stream { flash.now[:notice] = "Quote was successfully destroyed." }
+  end
+end
+```
+
+117. Just like for the #create and #update actions, we also have to prepend our new flash messages to the list of flash messages:
+```
+<%# app/views/quotes/destroy.turbo_stream.erb %>
+
+<%= turbo_stream.remove @quote %>
+<%= turbo_stream.prepend "flash", partial: "layouts/flash" %>
+```
+Let's test it in our browser, and it works as expected!
+
+118. 
