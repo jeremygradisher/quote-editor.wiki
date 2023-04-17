@@ -45,4 +45,57 @@ end
 bin/rails db:migrate
 ```
 
+132. Let's add the associations and the corresponding validations on the LineItemDate model and a scope to order our line item dates in the ascending order:
+```
+# app/models/line_item_date.rb
+
+class LineItemDate < ApplicationRecord
+  belongs_to :quote
+
+  validates :date, presence: true, uniqueness: { scope: :quote_id }
+
+  scope :ordered, -> { order(date: :asc) }
+end
+```
+
+The validation line here enforces that:
+
+The date must be present on each line item date thanks to the presence: true option
+A quote won't be able to have the same date twice thanks to the uniqueness: { scope: :quote_id } option
+
+133. Let's now add the has_many association on the Quote model:
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  has_many :line_item_dates, dependent: :destroy
+
+  # All the previous code...
+end
+```
+Our model layer is now complete! Let's next work on the routes.
+
+## Adding routes for line item dates
+
+We want to perform all the seven CRUD actions on the LineItemDate model except two of them:
+
+We won't need the LineItemDates#index action as all dates will already be present on the Quotes#show page.
+
+We won't need the LineItemDates#show action as it would make no sense for us to view a single line item date. We always want to see the quote as a whole.
+
+Those two exceptions are reflected in the routes file below:
+```
+# config/routes.rb
+
+Rails.application.routes.draw do
+  # All the previous routes
+
+  resources :quotes do
+    resources :line_item_dates, except: [:index, :show]
+  end
+end
+```
+
+This is a very clean routes file as we only use RESTful resources. In the next section, we will add some fake data to our fixtures and our seeds to be able to design our Quotes#show page!
+
 
