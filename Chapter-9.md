@@ -324,3 +324,5 @@ end
 ```
 
 With those two files created, let's test the creation of a new date in our browser. Everything works as expected!
+
+## Refactoring the error notification message
