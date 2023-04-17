@@ -153,3 +153,105 @@ Let's now open the application on the Quotes#show page for the "First quote" and
 </main>
 ```
 
+138. To render this collection of line item dates, we first need to retrieve those line items in the QuotesController#show action:
+```
+# app/controllers/quotes_controller.rb
+
+class QuotesController < ApplicationController
+  # All the previous code...
+
+  def show
+    @line_item_dates = @quote.line_item_dates.ordered
+  end
+
+  # All the previous code...
+end
+```
+
+139. We used the ordered scope on our line item dates collection to order them in ascending order. Now that we properly retrieve our collection from the database, it's time to create the HTML for a single line item date:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<div class="line-item-date">
+  <div class="line-item-date__header">
+    <h2 class="line-item-date__title">
+      <%= l(line_item_date.date, format: :long) %>
+    </h2>
+
+    <div class="line-item-date__actions">
+      <%= button_to "Delete",
+                    [quote, line_item_date],
+                    method: :delete,
+                    class: "btn btn--light" %>
+      <%= link_to "Edit",
+                  [:edit, quote, line_item_date],
+                  class: "btn btn--light" %>
+    </div>
+  </div>
+</div>
+```
+
+140. We used the ordered scope on our line item dates collection to order them in ascending order. Now that we properly retrieve our collection from the database, it's time to create the HTML for a single line item date:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<div class="line-item-date">
+  <div class="line-item-date__header">
+    <h2 class="line-item-date__title">
+      <%= l(line_item_date.date, format: :long) %>
+    </h2>
+
+    <div class="line-item-date__actions">
+      <%= button_to "Delete",
+                    [quote, line_item_date],
+                    method: :delete,
+                    class: "btn btn--light" %>
+      <%= link_to "Edit",
+                  [:edit, quote, line_item_date],
+                  class: "btn btn--light" %>
+    </div>
+  </div>
+</div>
+```
+
+Most of the markup is wrapped inside a div with a .line-item-date__header class. This is because we will have a .line-item-date__body and a .line-item-date__footer class in the next chapter that will contain the line items of our quote and a link to create a new line item. In order to minimize the amount of CSS/HTML we will have to change, we are taking a little shortcut here.
+
+141. Now that we have the HTML markup, let's add a little bit of CSS to make our line item dates a bit nicer:
+```
+.line-item-date {
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-xxs);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  &__title {
+    font-size: var(--font-size-xl);
+
+    @include media(tabletAndUp) {
+      font-size: var(--font-size-xxl);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--space-xs);
+  }
+}
+```
+
+142. Let's not forget to import this new file inside our manifest file:
+```
+// app/assets/stylesheets/application.sass.scss
+
+// All the previous code
+@import "components/line_item_date";
+```
+
+Everything should look nice now! We can inspect our design in the browser and see that it is good enough. It is now time to start working on our controller.
+
+143. 
