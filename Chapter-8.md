@@ -178,7 +178,7 @@ When we have quotes in the list, the empty state is not visible
 When we don't have quotes in the list, the empty state is visible
 The best part is that we could achieve this behavior with CSS only!
 
-Wrap up
+## Wrap up
 In this chapter, we saw two methods to manage empty states with Turbo Frames and Turbo Streams.
 
 In the first method, we used Turbo Frames and Turbo Streams to precisely add/remove the empty state on the Quotes#index page when required. While this method is great in most cases, it might not be the best fit when HTML is broadcasted to the view.
