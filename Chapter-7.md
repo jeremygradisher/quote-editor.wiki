@@ -1,5 +1,7 @@
 # Flash messages with Hotwire
 
+Tutorial: https://www.hotrails.dev/turbo-rails/flash-messages-hotwire
+
 100. Before adding flash messages with Turbo, we need to make them work without Turbo, as we used to do before Ruby on Rails 7. To do this, we will disable Turbo on the whole application, as we learned in the [Turbo Drive chapter](https://www.hotrails.dev/turbo-rails/turbo-drive):
 ```
 // app/javascript/application.js
