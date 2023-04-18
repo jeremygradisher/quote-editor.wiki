@@ -748,4 +748,107 @@ class LineItemsController < ApplicationController
 end
 ```
 
-196. 
+196. Let's create our view that will perform the two actions that we want:
+```
+<%# app/views/line_items/create.turbo_stream.erb %>
+
+<%# Step 1: empty the Turbo Frame containing the form %>
+<%= turbo_stream.update nested_dom_id(@line_item_date, LineItem.new), "" %>
+
+<%# Step 2: append the created line item to the list %>
+<%= turbo_stream.append nested_dom_id(@line_item_date, "line_items") do %>
+  <%= render @line_item, quote: @quote, line_item_date: @line_item_date %>
+<% end %>
+
+<%= render_turbo_stream_flash_messages %>
+```
+
+197. The last thing we need to do is to add a Turbo Frame to wrap the list of line items for each specific date:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<!-- All the previous code -->
+<%= turbo_frame_tag nested_dom_id(line_item_date, "line_items") do %>
+  <%= render line_item_date.line_items, quote: quote, line_item_date: line_item_date %>
+<% end %>
+<!-- All the previous code -->
+```
+Let's test it in our browser, and everything should work as expected.
+
+The #edit, #update, and #destroy actions will be easier to implement now that nearly everything is in place.
+
+### Updating line items with Turbo
+
+198. The first part of the job is to make the edit form successfully replace the HTML of line items on the Quotes#show page. To do this, let's wrap every item in a Turbo Frame:
+
+```
+<%# app/views/line_items/_line_item.html.erb %>
+
+<%= turbo_frame_tag line_item do %>
+  <div class="line-item">
+    <!-- All the previous code -->
+  </div>
+<% end %>
+```
+
+199. We also need to remove the data-turbo-frame="_top" data attribute from the "Edit" link:
+```
+<%# app/views/line_items/_line_item.html.erb %>
+
+<!-- All the previous code -->
+<%= link_to "Edit",
+            [:edit, quote, line_item_date, line_item],
+            class: "btn btn--light" %>
+<!-- All the previous code -->
+```
+
+200. Now that we wrapped our line items in Turbo Frames, we need to wrap the form in the LineItems#edit page in a Turbo Frame as well:
+```
+<%# app/views/line_items/edit.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>Edit item</h1>
+  </div>
+
+  <%= turbo_frame_tag @line_item do %>
+    <%= render "form",
+              quote: @quote,
+              line_item_date: @line_item_date,
+              line_item: @line_item %>
+  <% end %>
+</main>
+```
+With this Turbo Frame in place, we can test in the browser. When clicking on the "Edit" button on a line item, the form successfully replaces the line item on the Quotes#show page.
+
+201. If we submit an invalid form, everything already works as expected. If we submit a valid form, the line item date is successfully replaced but we miss the flash message. To solve this, we will need a Turbo Stream view. Let's first enable our controller to render a Turbo Stream view:
+```
+# app/controllers/line_items_controller.rb
+
+def update
+  if @line_item.update(line_item_params)
+    respond_to do |format|
+      format.html { redirect_to quote_path(@quote), notice: "Item was successfully updated." }
+      format.turbo_stream { flash.now[:notice] = "Item was successfully updated." }
+    end
+  else
+    render :edit, status: :unprocessable_entity
+  end
+end
+```
+
+202. Let's now create the update.turbo_stream.erb view to replace the line item form with the line item partial and render the flash message:
+```
+<%# app/views/line_items/update.turbo_stream.erb %>
+
+<%= turbo_stream.replace @line_item do %>
+  <%= render @line_item, quote: @quote, line_item_date: @line_item_date %>
+<% end %>
+
+<%= render_turbo_stream_flash_messages %>
+```
+Let's test it in the browser; everything should work as expected!
+
+203. 
