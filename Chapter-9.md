@@ -458,4 +458,29 @@ class LineItemDatesController < ApplicationController
   # All the previous code
 end
 ```
+Let's test it in our browser, and it works as expected!
 
+152. To confirm form submissions with Turbo, we need to add the data-turbo-confirm="Your message" to the <form> HTML tag. Let's do this on the "Delete" buttons for line item dates:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<!-- All the previous code -->
+
+<%= button_to "Delete",
+              quote_line_item_date_path(quote, line_item_date),
+              method: :delete,
+              form: { data: { turbo_confirm: "Are you sure?" } },
+              class: "btn btn--light" %>
+
+<!-- All the previous code -->
+
+```
+
+The button_to helper generates a form in HTML. Here is what the HTML should look like if we inspect the DOM:
+```
+<form data-turbo-confirm="Are you sure?" class="button_to" method="post" action="/quotes/123/line_item_dates/456">
+  <input type="hidden" name="_method" value="delete" autocomplete="off">
+  <button class="btn btn--light" type="submit">Delete</button>
+  <input type="hidden" name="authenticity_token" value="long_token" autocomplete="off">
+</form>
+```
