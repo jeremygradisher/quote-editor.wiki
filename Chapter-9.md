@@ -326,3 +326,74 @@ end
 With those two files created, let's test the creation of a new date in our browser. Everything works as expected!
 
 ## Refactoring the error notification message
+
+146. We want the way we display errors to be consistent throughout our whole application. Let's create a helper that we will use in all our forms to ensure errors are always treated the same way:
+```
+# app/helpers/application_helper.rb
+
+module ApplicationHelper
+  # All the previous code
+
+  def form_error_notification(object)
+    if object.errors.any?
+      tag.div class: "error-message" do
+        object.errors.full_messages.to_sentence.capitalize
+      end
+    end
+  end
+end
+```
+
+147. With that helper in place, we can use it in both our views:
+```
+<%# app/views/line_item_dates/_form.html.erb %>
+
+<%# All the previous code %>
+<%= form_error_notification(line_item_date) %>
+<%# All the previous code %>
+```
+```
+<%# app/views/quotes/_form.html.erb %>
+
+<%# All the previous code %>
+<%= form_error_notification(quote) %>
+<%# All the previous code %>
+```
+
+Thanks to this helper, our final line item date form looks like this:
+```
+<%# app/views/line_item_dates/_form.html.erb %>
+
+<%= simple_form_for [quote, line_item_date], html: { class: "form line-item-date" } do |f| %>
+  <%= form_error_notification(line_item_date) %>
+
+  <%= f.input :date, html5: true, input_html: { autofocus: true } %>
+  <%= link_to "Cancel", quote_path(quote), class: "btn btn--light" %>
+  <%= f.submit class: "btn btn--secondary" %>
+<% end %>
+```
+
+148. Let's just take a few seconds to fill the translations file with the text we want for the labels and the submit buttons:
+```
+# config/locales/simple_form.en.yml
+
+en:
+  simple_form:
+    placeholders:
+      quote:
+        name: Name of your quote
+    labels:
+      quote:
+        name: Name
+      line_item_date:
+        date: Date
+
+  helpers:
+    submit:
+      quote:
+        create: Create quote
+        update: Update quote
+      line_item_date:
+        create: Create date
+        update: Update date
+```
