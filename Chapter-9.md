@@ -759,3 +759,72 @@ We can finally test in our browser that everything works as expected. The behavi
 
 ### Testing our code with system tests
 
+167. Our work wouldn't be really complete if we didn't add a few tests. We should always write at least system tests to make sure the happy path is covered. That way if we make a mistake, we can correct it before pushing our code into production.
+
+Let's add a system test file to test the happy path of the CRUD on our line item dates:
+```
+# test/system/line_item_dates_test.rb
+
+require "application_system_test_case"
+
+class LineItemDatesTest < ApplicationSystemTestCase
+  setup do
+    login_as users(:accountant)
+
+    @quote          = quotes(:first)
+    @line_item_date = line_item_dates(:today)
+
+    visit quote_path(@quote)
+  end
+
+  test "Creating a new line item date" do
+    assert_selector "h1", text: "First quote"
+
+    click_on "New date"
+    assert_selector "h1", text: "First quote"
+    fill_in "Date", with: Date.current + 1.day
+
+    click_on "Create date"
+    assert_text I18n.l(Date.current + 1.day, format: :long)
+  end
+
+  test "Updating a line item date" do
+    assert_selector "h1", text: "First quote"
+
+    within id: dom_id(@line_item_date) do
+      click_on "Edit"
+    end
+
+    assert_selector "h1", text: "First quote"
+
+    fill_in "Date", with: Date.current + 1.day
+    click_on "Update date"
+
+    assert_text I18n.l(Date.current + 1.day, format: :long)
+  end
+
+  test "Destroying a line item date" do
+    assert_text I18n.l(Date.current, format: :long)
+
+    accept_confirm do
+      within id: dom_id(@line_item_date) do
+        click_on "Delete"
+      end
+    end
+
+    assert_no_text I18n.l(Date.current, format: :long)
+  end
+end
+```
+
+168. We just added tests for the happy path of the creation, update and deletion of a line item date. We can run unit tests and system tests simultaneously with the bin/rails test:all command. Let's run them, and they should be all green!
+```
+bin/rails test:all
+```
+
+Wrap up
+In this chapter, we did another example of a CRUD controller on a resource just like we did for quotes, the only difference is that this time, we had to maintain the correct order of the dates on the Quotes#show page. To do this, we had to learn how to insert partials at a precise position in the DOM thanks to turbo_stream.after.
+
+We also learned to prompt a confirmation alert to users thanks to the data-turbo-confirm data attribute that should be placed on <form> tags.
+
+The next chapter will be the last big chapter, and we will talk about nested Turbo Frames. See you there!
