@@ -484,3 +484,7 @@ The button_to helper generates a form in HTML. Here is what the HTML should look
   <input type="hidden" name="authenticity_token" value="long_token" autocomplete="off">
 </form>
 ```
+
+### Adding Turbo Frames and Turbo Streams
+
+153. 
