@@ -585,3 +585,177 @@ Now let's think about what we want to achieve. We want to insert the newly creat
 
 <%= render_turbo_stream_flash_messages %>
 ```
+
+This piece of code could be improved, and we will refactor it soon, but let's understand what it does first. Step 1 is the same as for the quotes. We simply empty the Turbo Frame containing the form.
+
+Step 2 is a bit more complicated. We first retrieve the line item date that is just before the one that we just created. If it exists, we add the new line item date right after this one. If not, we prepend the new line item date to the list of line item dates.
+
+157. To make it work, we have to wrap our line item dates in a turbo_frame_tag with the if id of line_item_dates in case we need to prepend the created line item date to the list:
+```
+<%# app/views/quotes/show.html.erb %>
+
+<%# All the previous code... %>
+
+<%= turbo_frame_tag "line_item_dates" do %>
+  <%= render @line_item_dates, quote: @quote %>
+<% end %>
+
+<%# All the previous code... %>
+```
+
+158. We must also wrap each individual line item date in a turbo_frame_tag. This is because we must be able to identify each line item date by a unique id in case we need to insert the created date right after one of them:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<%= turbo_frame_tag line_item_date do %>
+  <div class="line-item-date">
+    <!-- All the previous code -->
+  </div>
+<% end %>
+```
+
+Let's test it in our browser, and it should work!
+
+159. Now let's refactor our code and add some tests. The first thing we need to do is to extract the previous date logic into the LineItemDate model:
+```
+# app/models/line_item_date.rb
+
+class LineItemDate < ApplicationRecord
+  # All the previous code...
+
+  def previous_date
+    quote.line_item_dates.ordered.where("date < ?", date).last
+  end
+end
+```
+
+160. Now let's replace the logic in our view with the method that we just created:
+```
+<%# app/views/line_item_dates/create.turbo_stream.erb %>
+
+<%# Step 1: remove the form from the Quotes#index page %>
+<%= turbo_stream.update LineItemDate.new, "" %>
+
+<%# Step 2: add the date at the right place %>
+<% if previous_date = @line_item_date.previous_date %>
+  <%= turbo_stream.after previous_date do %>
+    <%= render @line_item_date, quote: @quote %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.prepend "line_item_dates" do %>
+    <%= render @line_item_date, quote: @quote %>
+  <% end %>
+<% end %>
+
+<%= render_turbo_stream_flash_messages %>
+```
+
+161. Let's also test this method to make sure it works as expected:
+```
+# test/models/line_item_date_test.rb
+
+require "test_helper"
+
+class LineItemDateTest < ActiveSupport::TestCase
+  test "#previous_date returns the quote's previous date when it exitsts" do
+    assert_equal line_item_dates(:today), line_item_dates(:next_week).previous_date
+  end
+
+  test "#previous_date returns nil when the quote has no previous date" do
+    assert_nil line_item_dates(:today).previous_date
+  end
+end
+```
+
+This is a minimal test but it gives us confidance that our application is working as expected.
+
+That was a lot of work! We are almost there, the #edit, #update and #destroy actions will be easier to implement now that almost everything is in place.
+
+### Updating line item dates with Turbo
+
+162. Now that the requirements are clear, it's time to start coding. The first part of the job is to make the edit form successfully replace the HTML of a date on the Quotes#show page. To do this, we only have to wrap the form on the LineItemDate#edit page within a Turbo Frame:
+```
+<%# app/views/line_item_dates/edit.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>Edit date</h1>
+  </div>
+
+  <%= turbo_frame_tag @line_item_date do %>
+    <%= render "form", quote: @quote, line_item_date: @line_item_date %>
+  <% end %>
+</main>
+```
+
+With this Turbo Frame in place, we can test in the browser. When clicking on the "Edit" button on a line item date, the form successfully replaces the date on the Quotes#show page.
+
+163. Let's first enable our controller to render a Turbo Stream view:
+```
+# app/controllers/line_item_dates_controller.rb
+
+def update
+  if @line_item_date.update(line_item_date_params)
+    respond_to do |format|
+      format.html { redirect_to quote_path(@quote), notice: "Date was successfully updated." }
+      format.turbo_stream { flash.now[:notice] = "Date was successfully updated." }
+    end
+  else
+    render :edit, status: :unprocessable_entity
+  end
+end
+```
+
+164. Let's now create the update.turbo_stream.erb view. We will use exactly the same logic as for the #create action, except this time, we won't empty the Turbo Frame containing the form but instead remove it completely! Once removed, we can append it again at the right position, just like described in our sketches:
+```
+<%# app/views/line_item_dates/update.turbo_stream.erb %>
+
+<%# Step 1: remove the form %>
+<%= turbo_stream.remove @line_item_date %>
+
+<%# Step 2: insert the updated date at the correct position %>
+<% if previous_date = @line_item_date.previous_date %>
+  <%= turbo_stream.after previous_date do %>
+    <%= render @line_item_date, quote: @quote %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.prepend "line_item_dates" do %>
+    <%= render @line_item_date, quote: @quote %>
+  <% end %>
+<% end %>
+
+<%= render_turbo_stream_flash_messages %>
+```
+
+Let's test it in the browser, everything should work as expected! The last action we have to do is the easiest one, so let's keep going!
+
+### Destroying line item dates with Turbo
+
+165. The last feature we need is the ability to remove line item dates from our quote. To do this, we first have to support the Turbo Stream format in the #destroy action in the controller:
+```
+# app/controllers/line_item_dates_controller.rb
+
+def destroy
+  @line_item_date.destroy
+
+  respond_to do |format|
+    format.html { redirect_to quote_path(@quote), notice: "Date was successfully destroyed." }
+    format.turbo_stream { flash.now[:notice] = "Date was successfully destroyed." }
+  end
+end
+```
+
+166. In the view, we simply have to remove the line item date and render the flash message:
+```
+<%# app/views/line_item_dates/destroy.turbo_stream.erb %>
+
+<%= turbo_stream.remove @line_item_date %>
+<%= render_turbo_stream_flash_messages %>
+```
+
+We can finally test in our browser that everything works as expected. The behavior is almost exactly the same as the one we had for quotes!
+
+### Testing our code with system tests
+
