@@ -380,4 +380,372 @@ All those components will be responsive on mobile and tablets, and larger screen
 
 That was a lot of CSS, but everything should look nice now! If we open the browser, we should see that our design is good enough!
 
-181. 
+181. To avoid the N+1 query issue, we need to load the collection of line items for each line item date in advance. Let's do it in the QuotesController#show action:
+```
+# app/controllers/quotes_controller.rb
+
+class QuotesController < ApplicationController
+  # All the previous code...
+
+  def show
+    @line_item_dates = @quote.line_item_dates.includes(:line_items).ordered
+  end
+
+  # All the previous code...
+end
+```
+## Our standard CRUD controller
+Creating line items without Turbo - We will first build a standard controller without Turbo Frames and Turbo Streams; we will add them later.
+
+182. Our controller will contain all the seven actions of the CRUD except the #index and the #show actions. Let's start by making the #new and #create actions work:
+```
+# app/controllers/line_items_controller.rb
+
+class LineItemsController < ApplicationController
+  before_action :set_quote
+  before_action :set_line_item_date
+
+  def new
+    @line_item = @line_item_date.line_items.build
+  end
+
+  def create
+    @line_item = @line_item_date.line_items.build(line_item_params)
+
+    if @line_item.save
+      redirect_to quote_path(@quote), notice: "Item was successfully created."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def line_item_params
+    params.require(:line_item).permit(:name, :description, :quantity, :unit_price)
+  end
+
+  def set_quote
+    @quote = current_company.quotes.find(params[:quote_id])
+  end
+
+  def set_line_item_date
+    @line_item_date = @quote.line_item_dates.find(params[:line_item_date_id])
+  end
+end
+```
+
+183. Our controller is very standard and should already work, but we are missing the line_items/new.html.erb view and the line_items/_form.html.erb partial. Let's add those two files to our application:
+```
+<%# app/views/line_items/new.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>New item for <%= l(@line_item_date.date, format: :long) %></h1>
+  </div>
+
+  <%= render "form",
+             quote: @quote,
+             line_item_date: @line_item_date,
+             line_item: @line_item %>
+</main>
+```
+
+184. We don't need a fancy design for our LineItems#new page as we will use Turbo later to extract the form from the page and insert it in the Quotes#show page. However, it should still be usable for people using legacy browsers that don't support Turbo. Let's add the markup for our form:
+```
+<%# app/views/line_items/_form.html.erb %>
+
+<%= simple_form_for [quote, line_item_date, line_item],
+                    html: { class: "form line-item line-item--form" } do |f| %>
+
+  <%= form_error_notification(line_item) %>
+
+  <%= f.input :name,
+              wrapper_html: { class: "line-item__name" },
+              input_html: { autofocus: true } %>
+  <%= f.input :quantity,
+              wrapper_html: { class: "line-item__quantity" } %>
+  <%= f.input :unit_price,
+              wrapper_html: { class: "line-item__price" } %>
+  <%= f.input :description,
+              wrapper_html: { class: "line-item__description" } %>
+
+  <div class="line-item__actions">
+    <%= link_to "Cancel", quote_path(quote), class: "btn btn--light" %>
+    <%= f.submit class: "btn btn--secondary" %>
+  </div>
+<% end %>
+```
+We first want to make our CRUD work without Turbo Frames and Turbo Streams.
+
+185. To prevent Turbo from intercepting our clicks on links and form submissions, we will use the data-turbo-frame="_top" data attribute as explained in the [first chapter about Turbo Frames](https://www.hotrails.dev/turbo-rails/turbo-frames-and-turbo-streams). Let's add this data attribute to our "Add item" link:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<!-- All the previous code -->
+
+<div class="line-item-date__footer">
+  <%= link_to "Add item",
+              [:new, quote, line_item_date, :line_item],
+              data: { turbo_frame: "_top" },
+              class: "btn btn--primary" %>
+</div>
+
+<!-- All the previous code -->
+```
+
+186. Let's also anticipate and add the same data attribute to the "Edit" link and the "Delete" form on the line item partial as we will have the same issue there:
+```
+<%# app/views/line_items/_line_item.html.erb %>
+
+<!-- All the previous code -->
+
+<div class="line-item__actions">
+  <%= button_to "Delete",
+                [quote, line_item_date, line_item],
+                method: :delete,
+                form: { data: { turbo_frame: "_top" } },
+                class: "btn btn--light" %>
+  <%= link_to "Edit",
+              [:edit, quote, line_item_date, line_item],
+              data: { turbo_frame: "_top" },
+              class: "btn btn--light" %>
+</div>
+
+<!-- All the previous code -->
+```
+
+Let's now test our #new and #create action in the browser. Everything now works as expected!
+
+187. Let's just take a few seconds to fill the translations file with the text we want for the labels, placeholders, and submit buttons:
+```
+# config/locales/simple_form.en.yml
+
+en:
+  simple_form:
+    placeholders:
+      quote:
+        name: Name of your quote
+      line_item:
+        name: Name of your item
+        description: Description (optional)
+        quantity: 1
+        unit_price: $100.00
+    labels:
+      quote:
+        name: Name
+      line_item:
+        name: Name
+        description: Description
+        quantity: Quantity
+        unit_price: Unit price
+      line_item_date:
+        date: Date
+
+  helpers:
+    submit:
+      quote:
+        create: Create quote
+        update: Update quote
+      line_item:
+        create: Create item
+        update: Update item
+      line_item_date:
+        create: Create date
+        update: Update date
+```
+With that file completed, the text of the submit button will be "Create date" when we create a LineItemDate and "Update date" when we update a LineItemDate.
+
+## Updating line items without Turbo
+
+188. Now that our #new and #create actions are working let's do the same work for the #edit and #updateactions. Let's start with the controller:
+```
+class LineItemsController < ApplicationController
+  before_action :set_quote
+  before_action :set_line_item_date
+  before_action :set_line_item, only: [:edit, :update, :destroy]
+
+  # All the previous code
+
+  def edit
+  end
+
+  def update
+    if @line_item.update(line_item_params)
+      redirect_to quote_path(@quote), notice: "Item was successfully updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  # All the previous code
+
+  def set_line_item
+    @line_item = @line_item_date.line_items.find(params[:id])
+  end
+end
+```
+We know that we will need the set_line_item callback for the #destroy action as well, so we can anticipate and add it to the list of actions requiring this callback.
+
+189. Now that our #edit and #update actions are implemented, let's add the LineItems#edit view to be able to test in the browser:
+```
+<%# app/views/line_items/edit.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>Edit item</h1>
+  </div>
+
+  <%= render "form",
+             quote: @quote,
+             line_item_date: @line_item_date,
+             line_item: @line_item %>
+</main>
+
+```
+
+As we can notice, the LineItems#edit view is very similar to the LineItems#new view. Only the title changes. As we already built the form in the previous section, we are ready to experiment in the browser. Everything works as expected; only one more action to go!
+
+### Deleting line items without Turbo
+190. The #destroy action is the simplest of all five as it doesn't require a view. We only need to delete the line item and then redirect to the Quotes#show page:
+```
+# app/controllers/line_items_controller.rb
+
+class LineItemsController < ApplicationController
+  # All the previous code
+
+  def destroy
+    @line_item.destroy
+
+    redirect_to quote_path(@quote), notice: "Item was successfully destroyed."
+  end
+
+  # All the previous code
+end
+```
+Let's test it in our browser, and it works as expected!
+
+## Adding Turbo Frames and Turbo Streams
+### Creating line items with Turbo
+
+
+191. Let's start working on the first part: making the form appear on the Quotes#show page when a user clicks on the "Add item" button. On each line item date, let's add an empty Turbo Frame and connect the "Add date" button to it:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<%= turbo_frame_tag line_item_date do %>
+  <div class="line-item-date">
+    <!-- All the previous code -->
+    <div class="line-item-date__body">
+      <div class="line-item line-item--header">
+        <!-- All the previous code -->
+      </div>
+
+      <%= render line_item_date.line_items, quote: quote, line_item_date: line_item_date %>
+
+      <%= turbo_frame_tag dom_id(LineItem.new, dom_id(line_item_date)) %>
+
+      <div class="line-item-date__footer">
+        <%= link_to "Add item",
+                    [:new, quote, line_item_date, :line_item],
+                    data: { turbo_frame: dom_id(LineItem.new, dom_id(line_item_date)) },
+                    class: "btn btn--primary" %>
+      </div>
+    </div>
+  </div>
+<% end %>
+```
+
+192. Instead of relying on the dom_id helper directly, let's create a helper to make our ids easier to generate/read and ensure all developers in our team will use the same convention:
+```
+# app/helpers/application_helper.rb
+
+module ApplicationHelper
+  # All the previous code
+
+  def nested_dom_id(*args)
+    args.map { |arg| arg.respond_to?(:to_key) ? dom_id(arg) : arg }.join("_")
+  end
+end
+```
+
+193. Let's just update the view to use our new convention:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<%= turbo_frame_tag line_item_date do %>
+  <div class="line-item-date">
+    <!-- All the previous code -->
+    <div class="line-item-date__body">
+      <div class="line-item line-item--header">
+        <!-- All the previous code -->
+      </div>
+
+      <%= render line_item_date.line_items, quote: quote, line_item_date: line_item_date %>
+
+      <%= turbo_frame_tag nested_dom_id(line_item_date, LineItem.new) %>
+
+      <div class="line-item-date__footer">
+        <%= link_to "Add item",
+                    [:new, quote, line_item_date, :line_item],
+                    data: { turbo_frame: nested_dom_id(line_item_date, LineItem.new) },
+                    class: "btn btn--primary" %>
+      </div>
+    </div>
+  </div>
+<% end %>
+```
+
+194. Now that our Turbo Frames have the expected ids on the Quotes#show page, we need to have matching Turbo Frames on the LineItems#new page for Turbo to swap the frames. Let's wrap our form in a Turbo Frame tag:
+```
+<%# app/views/line_items/new.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>New item for <%= l(@line_item_date.date, format: :long) %></h1>
+  </div>
+
+  <%= turbo_frame_tag nested_dom_id(@line_item_date, LineItem.new) do %>
+    <%= render "form",
+              quote: @quote,
+              line_item_date: @line_item_date,
+              line_item: @line_item %>
+  <% end %>
+</main>
+```
+
+Let's experiment in the browser. When clicking on the "Add item" button the form should appear at the expected position for this date!
+
+195. Let's edit our LineItemsController#create action to respond to the turbo_stream format:
+```
+# app/controllers/line_items_controller.rb
+
+class LineItemsController < ApplicationController
+  # All the previous code...
+
+  def create
+    @line_item = @line_item_date.line_items.build(line_item_params)
+
+    if @line_item.save
+      respond_to do |format|
+        format.html { redirect_to quote_path(@quote), notice: "Item was successfully created." }
+        format.turbo_stream { flash.now[:notice] = "Item was successfully created." }
+      end
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  # All the previous code...
+end
+```
+
+196. 
