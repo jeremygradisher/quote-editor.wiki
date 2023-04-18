@@ -487,4 +487,101 @@ The button_to helper generates a form in HTML. Here is what the HTML should look
 
 ### Adding Turbo Frames and Turbo Streams
 
-153. 
+Now that our CRUD controller is working as expected, it's time to improve the user experience so that all the interactions happen on Quotes#show page. The experience will be very similar to the one we had for the Quotes#index page.
+
+153. Let's start working on the first part: making the form appear on the Quotes#show page when a user clicks on the "New date" button. This is the same work as on the Quotes#index page. On the Quotes#show page, let's add an empty Turbo Frame with the id of new_line_item_date and link the "New date" button to it:
+```
+<%# app/views/quotes/show.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quotes"), quotes_path %>
+
+  <div class="header">
+    <h1>
+      <%= @quote.name %>
+    </h1>
+
+    <%= link_to "New date",
+                new_quote_line_item_date_path(@quote),
+                data: { turbo_frame: dom_id(LineItemDate.new) },
+                class: "btn btn--primary" %>
+  </div>
+
+  <%= turbo_frame_tag LineItemDate.new %>
+  <%= render @line_item_dates, quote: @quote %>
+</main>
+```
+
+154. Now that we have a turbo_fram_tag with an id of new_line_item_date on the Quotes#show page, we need to have a turbo_frame_tag with the same id on the LineItemDates#new page for Turbo to be able to swap the two frames. Let's wrap our form in a Turbo Frame tag:
+```
+<%# app/views/line_item_dates/new.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>New date</h1>
+  </div>
+
+  <%= turbo_frame_tag @line_item_date do %>
+    <%= render "form", quote: @quote, line_item_date: @line_item_date %>
+  <% end %>
+</main>
+```
+
+Now, when clicking on the "New date" button, the form appears in the Quotes#show page!
+
+When we submit an invalid form, the errors appear on the page as expected. This is because, our LineItemDates controller renders the LineItemDates#new view on an invalid submission. As the form is within a Turbo Frame of id new_line_item_date and the rendered view contains a Turbo Frame with the same id, Turbo is smart enough to replace the frame automatically. As discussed in previous chapters, responses to invalid form submission should have the unprocessable_entity status for Turbo to display errors.
+
+To satisfy the behavior we sketched above, we need a create.turbo_stream.erb template to instruct Turbo to:
+
+Replace the Turbo Frame with id new_line_item_date with an empty one
+
+Add the created line item date to the list at the correct position
+
+155. First, let's edit our LineItemDatesController#create action to respond to the turbo_stream format:
+```
+# app/controllers/line_item_dates_controller.rb
+
+class LineItemDatesController < ApplicationController
+  # All the previous code...
+
+  def create
+    @line_item_date = @quote.line_item_dates.build(line_item_date_params)
+
+    if @line_item_date.save
+      respond_to do |format|
+        format.html { redirect_to quote_path(@quote), notice: "Date was successfully created." }
+        format.turbo_stream { flash.now[:notice] = "Date was successfully created." }
+      end
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  # All the previous code...
+end
+```
+
+Now let's think about what we want to achieve. We want to insert the newly created line item date at the correct position in the ordered list. The order of dates is ascending. That means that if our quote has dates before the new date, we should add our new date just after the latest of them. Otherwise, we should prepend the date right at the beginning of the list of dates.
+
+156. Let's code this in our Turbo Stream view:
+```
+<%# app/views/line_item_dates/create.turbo_stream.erb %>
+
+<%# Step 1: remove the form from the Quotes#index page %>
+<%= turbo_stream.update LineItemDate.new, "" %>
+
+<%# Step 2: add the date at the right place %>
+<% if previous_date = @quote.line_item_dates.ordered.where("date < ?", @line_item_date.date).last %>
+  <%= turbo_stream.after previous_date do %>
+    <%= render @line_item_date, quote: @quote %>
+  <% end %>
+<% else %>
+  <%= turbo_stream.prepend "line_item_dates" do %>
+    <%= render @line_item_date, quote: @quote %>
+  <% end %>
+<% end %>
+
+<%= render_turbo_stream_flash_messages %>
+```
