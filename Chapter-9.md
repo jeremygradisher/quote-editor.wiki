@@ -397,3 +397,65 @@ en:
         create: Create date
         update: Update date
 ```
+### Updating line item dates without Turbo
+
+149. Now that our #new and #create actions are working, let's do the same work for the #edit and #updateactions. Let's start with the controller:
+```
+class LineItemDatesController < ApplicationController
+  before_action :set_quote
+  before_action :set_line_item_date, only: [:edit, :update, :destroy]
+
+  # All the previous code
+
+  def edit
+  end
+
+  def update
+    if @line_item_date.update(line_item_date_params)
+      redirect_to quote_path(@quote), notice: "Date was successfully updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def set_line_item_date
+    @line_item_date = @quote.line_item_dates.find(params[:id])
+  end
+
+  # All the previous code
+end
+```
+
+150. Now that our #edit and #update actions are implemented, let's add the LineItemDates#edit view to be able to test in the browser:
+```
+<%# app/views/line_item_dates/edit.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>Edit date</h1>
+  </div>
+
+  <%= render "form", quote: @quote, line_item_date: @line_item_date %>
+</main>
+```
+
+### Deleting line item dates without Turbo
+151. The #destroy action is the simplest of all five as it doesn't require a view. We only need to delete the line item date and then redirect to the Quotes#show page:
+```
+class LineItemDatesController < ApplicationController
+  # All the previous code
+
+  def destroy
+    @line_item_date.destroy
+
+    redirect_to quote_path(@quote), notice: "Date was successfully destroyed."
+  end
+
+  # All the previous code
+end
+```
+
