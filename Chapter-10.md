@@ -891,4 +891,168 @@ We can finally test in our browser that everything works as expected. The behavi
 
 ## Editing line item dates with Turbo
 
-206. 
+206. Now that the requirements are clear, it's time to start coding. Let's first start by adding the Turbo Frame with the "edit" prefix to the line item date partial:
+```
+<%# app/views/line_item_dates/_line_item_date.html.erb %>
+
+<%= turbo_frame_tag line_item_date do %>
+  <div class="line-item-date">
+    <%= turbo_frame_tag dom_id(line_item_date, :edit) do %>
+      <div class="line-item-date__header">
+        <!-- All the previous code -->
+      </div>
+    <% end %>
+    <div class="line-item-date__body">
+      <!-- All the previous code -->
+    </div>
+  </div>
+<% end %>
+```
+
+207. We also need to add the "edit" prefix to the LineItemDates#edit page:
+```
+<%# app/views/line_item_dates/edit.html.erb %>
+
+<main class="container">
+  <%= link_to sanitize("&larr; Back to quote"), quote_path(@quote) %>
+
+  <div class="header">
+    <h1>Edit date</h1>
+  </div>
+
+  <%= turbo_frame_tag dom_id(@line_item_date, :edit) do %>
+    <%= render "form", quote: @quote, line_item_date: @line_item_date %>
+  <% end %>
+</main>
+```
+
+### Preserving state with Turbo Rails
+
+Until now, we managed to preserve the state of our application all the time by making pieces of our page really independent. However, there is a small glitch in our application right.
+
+To demonstrate our state issue, let's navigate on the Quotes#show page for the first quote and open a few line item forms for the first line item date by clicking on the "Edit" button for those line items. Let's then update the first line item date. The forms are now closed again!
+
+This is because to keep our dates in ascending order, we completely remove the line item date card from the DOM and then re-attach it at the correct position in the list. Of course, if we completely remove and re-attach the line item date, we will lose the state of the line items within this date as the partial is rendered with all forms closed by default.
+
+Here we reached the limits of what we can do with Turbo Rails without writing any custom JavaScript. If we wanted to preserve the state of the application on the Quotes#show page when updating a line item date, we would have two solutions:
+
+Don't reorder the items when using the Turbo Stream format
+Reorder items in the front-end with a Stimulus controller
+Even if this is a minor glitch, knowing the limitations of what Turbo can do on its own is important! In this tutorial, we will simply ignore this glitch.
+
+### Testing our code with system tests
+
+208. Let's add a system test file to test the happy path of the CRUD on our line items:
+```
+# test/system/line_items_test.rb
+
+require "application_system_test_case"
+
+class LineItemSystemTest < ApplicationSystemTestCase
+  include ActionView::Helpers::NumberHelper
+
+  setup do
+    login_as users(:accountant)
+
+    @quote          = quotes(:first)
+    @line_item_date = line_item_dates(:today)
+    @line_item      = line_items(:room_today)
+
+    visit quote_path(@quote)
+  end
+
+  test "Creating a new line item" do
+    assert_selector "h1", text: "First quote"
+
+    within "##{dom_id(@line_item_date)}" do
+      click_on "Add item", match: :first
+    end
+    assert_selector "h1", text: "First quote"
+
+    fill_in "Name", with: "Animation"
+    fill_in "Quantity", with: 1
+    fill_in "Unit price", with: 1234
+    click_on "Create item"
+
+    assert_selector "h1", text: "First quote"
+    assert_text "Animation"
+    assert_text number_to_currency(1234)
+  end
+
+  test "Updating a line item" do
+    assert_selector "h1", text: "First quote"
+
+    within "##{dom_id(@line_item)}" do
+      click_on "Edit"
+    end
+    assert_selector "h1", text: "First quote"
+
+    fill_in "Name", with: "Capybara article"
+    fill_in "Unit price", with: 1234
+    click_on "Update item"
+
+    assert_text "Capybara article"
+    assert_text number_to_currency(1234)
+  end
+
+  test "Destroying a line item" do
+    within "##{dom_id(@line_item_date)}" do
+      assert_text @line_item.name
+    end
+
+    within "##{dom_id(@line_item)}" do
+      click_on "Delete"
+    end
+
+    within "##{dom_id(@line_item_date)}" do
+      assert_no_text @line_item.name
+    end
+  end
+end
+```
+
+If we run the bin/rails test:all command, we will notice that we have two previous tests to fix. As we have too many "Edit" and "Delete" links with the same name, Capybara won't know which one to click on and raise a Capybara::Ambiguous error.
+```
+bin/rails test:all
+```
+
+209. To fix that issue, we have to be more specific with the ids we use in our within blocks:
+```
+# test/system/line_item_dates_test.rb
+
+# All the previous code
+
+test "Updating a line item date" do
+  assert_selector "h1", text: "First quote"
+
+  within id: dom_id(@line_item_date, :edit) do
+    click_on "Edit"
+  end
+
+  assert_selector "h1", text: "First quote"
+
+  fill_in "Date", with: Date.current + 1.day
+  click_on "Update date"
+
+  assert_text I18n.l(Date.current + 1.day, format: :long)
+end
+
+test "Destroying a line item date" do
+  assert_text I18n.l(Date.current, format: :long)
+
+  accept_confirm do
+    within id: dom_id(@line_item_date, :edit) do
+      click_on "Delete"
+    end
+  end
+
+  assert_no_text I18n.l(Date.current, format: :long)
+end
+
+# All the previous code
+```
+Let's run all the tests with bin/rails test:all command, and they should now all be green!
+
+```
+bin/rails test:all
+```
