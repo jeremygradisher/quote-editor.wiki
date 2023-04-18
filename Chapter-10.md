@@ -851,4 +851,44 @@ end
 ```
 Let's test it in the browser; everything should work as expected!
 
-203. 
+### Destroying line items with Turbo
+
+203. The last feature we need is the ability to remove line item dates from our quote. To do this, we first have to support the Turbo Stream format in the #destroy action in the controller:
+```
+# app/controllers/line_items_controller.rb
+
+def destroy
+  @line_item.destroy
+
+  respond_to do |format|
+    format.html { redirect_to quote_path(@quote), notice: "Date was successfully destroyed." }
+    format.turbo_stream { flash.now[:notice] = "Date was successfully destroyed." }
+  end
+end
+```
+
+204. In the view, we only have to remove the line item and render the flash message:
+```
+<%# app/views/line_items/destroy.turbo_stream.erb %>
+
+<%= turbo_stream.remove @line_item %>
+<%= render_turbo_stream_flash_messages %>
+```
+
+205. Let's not forget to remove the data-turbo-frame="_top" data attribute from the "Delete" button:
+```
+<%# app/views/line_items/_line_item.html.erb %>
+
+<!-- All the previous code -->
+<%= button_to "Delete",
+              [quote, line_item_date, line_item],
+              method: :delete,
+              class: "btn btn--light" %>
+<!-- All the previous code -->
+```
+
+We can finally test in our browser that everything works as expected. The behavior is almost exactly the same as the one we had for quotes!
+
+## Editing line item dates with Turbo
+
+206. 
