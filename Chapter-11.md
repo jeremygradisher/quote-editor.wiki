@@ -82,3 +82,70 @@ class QuoteTest < ActiveSupport::TestCase
   end
 end
 ```
+
+215. Let's test in the browser, and we should now see the total price of the quote on our page. Let's style our sticky bar with CSS before moving to the next section:
+```
+// app/assets/stylesheets/components/_quote_total.scss
+
+.quote-total {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+
+  font-size: var(--font-size-xl);
+  font-weight: bold;
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-large);
+
+  padding-top: var(--space-xs);
+  padding-bottom: var(--space-xs);
+
+  @include media(tabletAndUp) {
+    padding-top: var(--space-m);
+    padding-bottom: var(--space-m);
+  }
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+```
+
+216. Let's not forget to import this file into our manifest file:
+```
+// app/assets/stylesheets/application.sass.scss
+
+@import "components/quote_total";
+```
+
+217. Let's test it in our browser, and everything should work as expected except that we need a bit more margin in the bottom of our Quotes#show page for the last line item date not to overlap with the sticky bar containing the quote total. Let's add a utility class to add bottom margin when required:
+
+```
+// app/assets/stylesheets/utilities/_margins.scss
+
+.mb-xxxxl {
+  margin-bottom: var(--space-xxxxl);
+}
+```
+
+218. Let's not forget to import this file inside our manifest file:
+```
+// app/assets/stylesheets/application.sass.scss
+// All the previous code
+
+// Utilities
+@import "utilities/margins";
+```
+
+We can now use this utility class in our Quotes#show view:
+```
+<%# app/views/quotes/show.html.erb %>
+
+<main class="container mb-xxxxl">
+  <!-- All the previous code -->
+</main>
+
+<%= render "quotes/total", quote: @quote %>
+```
