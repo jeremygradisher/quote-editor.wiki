@@ -8,5 +8,77 @@ For example, the content of the line_items/_line_item.html.erb partial must be w
 
 On the other hand, we don't need a Turbo Frame when we only target an id of the DOM in a Turbo Stream view. For example, we didn't use a Turbo Frame for flash messages. Instead, we used a div with an id of flash to prepend new messages. We could have used a div with the id of quotes on the Quotes#index page instead of a Turbo Frame, because the quotes id is only used in Turbo Stream views to prepend quotes to the list. It never serves to intercept clicks on links and form submissions.
 
-209. Before working with Turbo, let's add the sticky navbar to our Quotes#show page and take some time to design it:
+210. Before working with Turbo, let's add the sticky navbar to our Quotes#show page and take some time to design it: 
+```
+<%# app/views/quotes/show.html.erb %>
 
+<main class="container">
+  <!-- All the previous code -->
+</main>
+
+<%= render "quotes/total", quote: @quote %>
+```
+
+211. Let's add the markup for the partial containing the quote total:
+```
+<%# app/views/quotes/_total.html.erb %>
+
+<footer class="quote-total">
+  <div class="quote-total__inner container">
+    <div>Total:</div>
+    <div><%= number_to_currency quote.total_price %></div>
+  </div>
+</footer>
+```
+212. We need to add the #total_price method in the Quote model to be able to display the total amount for a quote:
+```
+# app/models/quote.rb
+
+class Quote < ApplicationRecord
+  # All the previous associations
+  has_many :line_items, through: :line_item_dates
+
+  # All the previous code
+
+  def total_price
+    line_items.sum(&:total_price)
+  end
+end
+```
+
+213. As we can see in the code we just added, the total price of a quote is the sum of the total prices of each line item of this quote. Let's make sure we implement the #total_price method for a single line item:
+```
+# app/models/line_item.rb
+
+class LineItem < ApplicationRecord
+  # All the previous code
+
+  def total_price
+    quantity * unit_price
+  end
+end
+```
+
+214. The total price of a single line item is its quantity times its unit price. Let's quickly add a few tests for the two methods we just implemented:
+```
+# test/models/line_item_test.rb
+
+require "test_helper"
+
+class LineItemTest < ActiveSupport::TestCase
+  test "#total_price returns the total price of the line item" do
+    assert_equal 250, line_items(:catering_today).total_price
+  end
+end
+```
+```
+# test/models/quote_test.rb
+
+require "test_helper"
+
+class QuoteTest < ActiveSupport::TestCase
+  test "#total_price returns the sum of the total price of all line items" do
+    assert_equal 2500, quotes(:first).total_price
+  end
+end
+```
