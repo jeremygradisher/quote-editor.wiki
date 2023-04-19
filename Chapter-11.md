@@ -248,3 +248,28 @@ class LineItemsTest < ApplicationSystemTestCase
   end
 end
 ```
+
+224. We also want to make sure the quote total is updated when we destroy a line item date containing line items:
+```
+# test/system/line_item_dates_test.rb
+
+require "application_system_test_case"
+
+class LineItemDatesTest < ApplicationSystemTestCase
+  # We must include this module to be able to use the
+  # `number_to_currency` method in our test
+  include ActionView::Helpers::NumberHelper
+
+  # All the previous code
+
+  test "Destroying a line item date" do
+    # All the previous code
+    assert_text number_to_currency(@quote.total_price)
+  end
+end
+```
+
+225. Let's run all of our tests one more time with the bin/rails test:all command. They should all be green!
+```
+bin/rails test:all
+```
