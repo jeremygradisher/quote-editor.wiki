@@ -139,7 +139,7 @@ end
 @import "utilities/margins";
 ```
 
-We can now use this utility class in our Quotes#show view:
+219. We can now use this utility class in our Quotes#show view:
 ```
 <%# app/views/quotes/show.html.erb %>
 
@@ -148,4 +148,50 @@ We can now use this utility class in our Quotes#show view:
 </main>
 
 <%= render "quotes/total", quote: @quote %>
+```
+Let's test in the browser. The quote's total amount is displayed as expected. However, the total isn't updated when we create, update or delete a line item.
+
+### Updating our view with Turbo Streams
+
+As mentioned in the previous section, we need to update the quote total when:
+
+We create, update or delete a line item
+We destroy a line item date as it may contain some line items
+
+220. Updating independent pieces of the page is easy with Turbo Streams. Let's simply re-render the quotes/_total.html.erb partial every time we perform one of those operations:
+```
+<%# app/views/line_items/create.turbo_stream.erb %>
+
+<%# All the previous code %>
+
+<%= turbo_stream.update dom_id(@quote, :total) do %>
+  <%= render "quotes/total", quote: @quote %>
+<% end %>
+```
+```
+<%# app/views/line_items/update.turbo_stream.erb %>
+
+<%# All the previous code %>
+
+<%= turbo_stream.update dom_id(@quote, :total) do %>
+  <%= render "quotes/total", quote: @quote %>
+<% end %>
+```
+```
+<%# app/views/line_items/destroy.turbo_stream.erb %>
+
+<%# All the previous code %>
+
+<%= turbo_stream.update dom_id(@quote, :total) do %>
+  <%= render "quotes/total", quote: @quote %>
+<% end %>
+```
+```
+<%# app/views/line_item_dates/destroy.turbo_stream.erb %>
+
+<%# All the previous code %>
+
+<%= turbo_stream.update dom_id(@quote, :total) do %>
+  <%= render "quotes/total", quote: @quote %>
+<% end %>
 ```
