@@ -1056,3 +1056,6 @@ Let's run all the tests with bin/rails test:all command, and they should now all
 ```
 bin/rails test:all
 ```
+
+Wrap up
+In this chapter, we almost finalized our quote editor. We learned how to manage nested Turbo Frames and keep our code readable thanks to naming conventions on Turbo Frames!
