@@ -208,3 +208,43 @@ We destroy a line item date as it may contain some line items
   <%= render "quotes/total", quote: @quote %>
 <% end %>
 ```
+
+222. Let's not forget to add a Turbo Frame tag or a div to wrap the sticky navbar containing the quote total:
+```
+<%# app/views/quotes/show.html.erb %>
+
+<main class="container mb-xxxxl">
+  <!-- All the previous code -->
+</main>
+
+<%= turbo_frame_tag dom_id(@quote, :total) do %>
+  <%= render "quotes/total", quote: @quote %>
+<% end %>
+```
+
+### Adding system tests to our application
+223. Let's not forget to add a few more lines to our system tests to ensure our application behaves as expected. We want to make sure that the total amount of the quote is correctly updated right after we create, update, or delete a line item:
+```
+# test/system/line_items_test.rb
+
+require "application_system_test_case"
+
+class LineItemsTest < ApplicationSystemTestCase
+  # All the previous code
+
+  test "Creating a new line item" do
+    # All the previous code
+    assert_text number_to_currency(@quote.total_price)
+  end
+
+  test "Updating a line item" do
+    # All the previous code
+    assert_text number_to_currency(@quote.total_price)
+  end
+
+  test "Destroying a line item" do
+    # All the previous code
+    assert_text number_to_currency(@quote.total_price)
+  end
+end
+```
