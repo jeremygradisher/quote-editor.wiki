@@ -273,3 +273,14 @@ end
 ```
 bin/rails test:all
 ```
+
+## Conclusion
+This was the last chapter of this Turbo Rails tutorial inspired by a real-world project I had to work on! I hope you enjoyed reading it as much as I enjoyed writing it! I also hope that you learned a lot about Turbo!
+
+If you want to deploy your application to Heroku, here is a [YouTube demo by DHH with a timestamp to where he talks about deployment on Heroku](https://www.youtube.com/watch?v=mpWFrUwAN88&t=1755s).
+
+If you want to learn more about Hotwire and Turbo, I recommend having a look a the [hotwire-example-template](https://github.com/thoughtbot/hotwire-example-template) repository by [Sean Doyle](https://github.com/seanpdoyle) at Thoughtbot. All the examples in the repository are practical examples you will encounter in almost every Ruby on Rails application.
+
+If you enjoyed this tutorial and got a lot of value from it, you can sponsor it directly from [my Github profile](https://github.com/alexandreruban). I will use your money to maintain this website and, maybe, create some more tutorials in the future!
+
+Feel free to share this tutorial with everyone who might be interested!
