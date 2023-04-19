@@ -195,3 +195,16 @@ We destroy a line item date as it may contain some line items
   <%= render "quotes/total", quote: @quote %>
 <% end %>
 ```
+
+221. Let's not forget to add a Turbo Frame tag or a div to wrap the sticky navbar containing the quote total:
+```
+<%# app/views/quotes/show.html.erb %>
+
+<main class="container mb-xxxxl">
+  <!-- All the previous code -->
+</main>
+
+<%= turbo_frame_tag dom_id(@quote, :total) do %>
+  <%= render "quotes/total", quote: @quote %>
+<% end %>
+```
