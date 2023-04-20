@@ -9,6 +9,7 @@ Here is a working codebase for reference: https://github.com/yersel500/quote_edi
 ---
 
 ### This needs Redis:<br>
+The following gets you the heroku-redis:mini add-on - other packages are available if necessary.
 ```
 heroku addons:create heroku-redis:mini -a affyex-quote-editor
 ```
