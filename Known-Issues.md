@@ -36,3 +36,13 @@ I'm not 100% sure why that is. I believe it has something to do with the constra
 ```
 User.create(email: 'example@example.com', encrypted_password: 'password', company_id: '888864084')
 ```
+This is what it says. I can not make sense of it.
+```
+=> #<User id: nil, email: "example@example.com", created_at: nil, updated_at: nil, company_id: 888864084>
+irb(main):017:0> User.create(email: 'example@example.com', encrypted_password: 'password', company_id: '888864084')
+  TRANSACTION (0.2ms)  BEGIN
+  User Exists? (0.5ms)  SELECT 1 AS one FROM "users" WHERE "users"."email" = $1 LIMIT $2  [["email", "example@example.com"], ["LIMIT", 1]]
+  Company Load (0.2ms)  SELECT "companies".* FROM "companies" WHERE "companies"."id" = $1 LIMIT $2  [["id", 888864084], ["LIMIT", 1]]
+  TRANSACTION (0.2ms)  ROLLBACK
+=> #<User id: nil, email: "example@example.com", created_at: nil, updated_at: nil, company_id: 888864084>
+```
