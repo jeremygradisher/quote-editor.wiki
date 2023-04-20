@@ -65,5 +65,3 @@ create_table "users", force: :cascade do |t|
 
 ## Issue #3: Flash messages not working on the login page.
 If you have your username or password wrong and hit login, nothing happens. This is the bare minimum Devise set-up currently.
-
-## Issue 4: Some of the Delete buttons have no "Are you sure?" which allows you to delete stuff by mistake.
