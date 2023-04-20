@@ -21,7 +21,12 @@ rails aborted!
 ```
 
 ### This worked to get data into Heroku DB:
+I had to reset the db so nothing was in there:
 ```
 $ heroku pg:reset -a affyex-quote-editor
+```
+
+And then push what I had in my local db:quote_editor_development to the db on heroku:postgresql-convex-48779 for the app:affyex-quote-editor
+```
 $ heroku pg:push quote_editor_development postgresql-convex-48779 -a affyex-quote-editor
 ```
