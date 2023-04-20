@@ -30,3 +30,9 @@ And then push what I had in my local db:(quote_editor_development) to the db on 
 ```
 $ heroku pg:push quote_editor_development postgresql-convex-48779 -a affyex-quote-editor
 ```
+
+## Issue #2: I can't add users through rails console
+I'm not 100% sure why that is. I believe it has something to do with the constraints. I feel like something like this should work:
+```
+User.create(email: 'example@example.com', encrypted_password: 'password', company_id: '888864084')
+```
