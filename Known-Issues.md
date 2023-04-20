@@ -1,4 +1,4 @@
-Issue #1: I couldn't get the db to seed on Heroku
+## Issue #1: I couldn't get the db to seed on Heroku
 
 I was thinking I would be able to seed the db on Heroku with:
 ```
