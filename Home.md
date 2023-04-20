@@ -12,9 +12,6 @@ eavesdropper: eavesdropper@pwc.com<br>
 
 **You only see the Quotes and the Line Items from people within your company.**
 
-
-Someone else's working codebase for reference: https://github.com/yersel500/quote_editor
-
 ---
 
 ### This needs Redis:<br>
@@ -32,3 +29,4 @@ heroku pg:push quote_editor_development postgresql-convex-48779 -a affyex-quote-
 ```
 ### I named this with the prefix 'affyex' as in 'Affygility Example'.
 
+Someone else's working codebase for reference: https://github.com/yersel500/quote_editor
