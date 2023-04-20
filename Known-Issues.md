@@ -4,6 +4,21 @@ I was thinking I would be able to seed the db on Heroku with:
 ```
 heroku run bin/rails db:seed -a affyex-quote-editor
 ```
+But that was throwing an error:
+```
+Running bin/rails db:seed on ⬢ affyex-quote-editor... up, run.8339 (Basic)
+
+== Seeding the database with fixtures ==
+WARNING: Rails was not able to disable referential integrity.
+
+This is most likely caused due to missing permissions.
+Rails needs superuser privileges to disable referential integrity.
+
+    cause: PG::InsufficientPrivilege: ERROR:  permission denied: "RI_ConstraintTrigger_a_14506133" is a system trigger
+
+
+rails aborted!
+```
 
 This worked to get data into Heroku DB:
 ```
