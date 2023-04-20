@@ -20,7 +20,7 @@ Rails needs superuser privileges to disable referential integrity.
 rails aborted!
 ```
 
-This worked to get data into Heroku DB:
+### This worked to get data into Heroku DB:
 ```
 $ heroku pg:reset -a affyex-quote-editor
 $ heroku pg:push quote_editor_development postgresql-convex-48779 -a affyex-quote-editor
