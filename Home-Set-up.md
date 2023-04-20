@@ -15,7 +15,7 @@ heroku addons:create heroku-redis:mini -a affyex-quote-editor
 
 ---
 
-This worked to get data into Heroku DB:
+### This worked to get data into Heroku DB:
 ```
 heroku pg:push quote_editor_development postgresql-convex-48779 -a affyex-quote-editor
 ```
