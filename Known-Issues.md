@@ -46,3 +46,19 @@ irb(main):017:0> User.create(email: 'example@example.com', encrypted_password: '
   TRANSACTION (0.2ms)  ROLLBACK
 => #<User id: nil, email: "example@example.com", created_at: nil, updated_at: nil, company_id: 888864084>
 ```
+These are the only constraints I see (null: false). There is nothing in the model:
+```
+create_table "users", force: :cascade do |t|
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.string "reset_password_token"
+    t.datetime "reset_password_sent_at"
+    t.datetime "remember_created_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "company_id", null: false
+    t.index ["company_id"], name: "index_users_on_company_id"
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  end
+```
