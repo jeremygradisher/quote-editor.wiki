@@ -10,7 +10,7 @@ accountant: accountant@kpmg.com<br>
 manager: manager@kpmg.com<br>
 eavesdropper: eavesdropper@pwc.com<br>
 
-
+You only see the Quotes and the Line Items from people within your company.
 
 
 Someone else's working codebase for reference: https://github.com/yersel500/quote_editor
