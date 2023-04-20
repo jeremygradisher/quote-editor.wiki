@@ -3,8 +3,17 @@ https://www.hotrails.dev/turbo-rails
 
 Learn how to leverage the power of the turbo-rails library now included by default in Rails 7 to write reactive single-page applications without having to write a single line of custom JavaScript.
 
+Running on Heroku: https://affyex-quote-editor.herokuapp.com/
 
-Here is a working codebase for reference: https://github.com/yersel500/quote_editor
+User accounts for testing (password is password):<br>
+accountant: accountant@kpmg.com<br>
+manager: manager@kpmg.com<br>
+eavesdropper: eavesdropper@pwc.com<br>
+
+
+
+
+Someone else's working codebase for reference: https://github.com/yersel500/quote_editor
 
 ---
 
