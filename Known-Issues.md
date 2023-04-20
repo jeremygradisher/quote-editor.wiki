@@ -2,7 +2,7 @@
 
 I was thinking I would be able to seed the db on Heroku with:
 ```
-heroku run db
+heroku run bin/rails db:seed -a affyex-quote-editor
 ```
 
 This worked to get data into Heroku DB:
