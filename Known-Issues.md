@@ -62,3 +62,6 @@ create_table "users", force: :cascade do |t|
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 ```
+
+## Issue #3: Flash messages not working on the login page.
+If you have your username or password wrong and hit login, nothing happens. This is the bare minimum Devise set-up currently.
