@@ -21,4 +21,4 @@ This is pushing what I had in my local db:quote_editor_development to the db on 
 ```
 heroku pg:push quote_editor_development postgresql-convex-48779 -a affyex-quote-editor
 ```
-
+### I named this with the prefix 'affyex' as in 'Affygility Example'.
